@@ -21,6 +21,7 @@ import {
   FALLBACK_REPLY_NIGHT,
   FALLBACK_REPLY_NIGHT_REPEAT,
   FALLBACK_REPLY_WEEKEND,
+  FALLBACK_REPLY_WEEKEND_REPEAT,
   type AiReply,
 } from '@/lib/bot-reply';
 import { resetAiMemory, rememberExchange } from '@/lib/ai-memory';
@@ -129,4 +130,30 @@ test('выходной перекрывает рабочие часы будне
 
   assert.equal(text, FALLBACK_REPLY_WEEKEND);
   assert.notEqual(text, FALLBACK_REPLY_DAY, 'выходной день не должен маскироваться под рабочий по одному часу');
+});
+
+test('пятница 19:30 МСК — текст называет понедельник, а не «утром»', () => {
+  resetAiMemory();
+  const fridayEvening = new Date('2026-01-16T16:30:00Z'); // пятница, 19:30 МСК
+
+  const text = pickFallbackReply('chat-friday-evening', fridayEvening);
+
+  assert.equal(text, FALLBACK_REPLY_WEEKEND, 'после конца рабочего дня пятницы ближайшее окно — понедельник');
+  assert.match(text, /понедельник/iu);
+  assert.doesNotMatch(text, /утром/iu, 'до понедельника — это не «сегодня/завтра утром»');
+});
+
+test('два сбоя подряд в субботу дают разные тексты', async () => {
+  resetAiMemory();
+  resetChatQueue();
+  const saturdayNoon = new Date('2026-01-17T09:00:00Z'); // суббота, 12:00 МСК
+  const chatId = 'chat-weekend-repeat';
+
+  const first = pickFallbackReply(chatId, saturdayNoon);
+  assert.equal(first, FALLBACK_REPLY_WEEKEND);
+  rememberExchange(chatId, 'у меня блокировка счетов', first);
+
+  const second = pickFallbackReply(chatId, saturdayNoon);
+  assert.equal(second, FALLBACK_REPLY_WEEKEND_REPEAT);
+  assert.notEqual(second, first, 'повтор в выходной не должен дословно повторять первый fallback');
 });
