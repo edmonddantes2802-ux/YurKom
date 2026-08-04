@@ -143,23 +143,20 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Телефон необязателен: без него связываемся другим способом. Но если он
-  // указан — он должен быть телефоном, иначе заявка приходит с «99999999»,
-  // и юрист тратит время на несуществующий номер.
+  // Телефон необязателен: без него связываемся другим способом. Если он
+  // указан, но не разбирается как номер — заявку всё равно принимаем:
+  // ситуация клиента в кризисе ценнее валидного телефона, а команда видит
+  // сырой ввод в сообщении группы и может перезвонить сама, если это похоже
+  // на номер с опечаткой (см. lib/telegram.ts: phoneError).
   let phone = '';
+  let phoneError: string | undefined;
   if (rawPhone.trim()) {
     const parsed = normalizePhone(rawPhone);
-    if (!parsed.ok) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error:
-            'Проверьте номер телефона: нужен российский или международный номер, например +7 929 992-28-84',
-        },
-        { status: 400 },
-      );
+    if (parsed.ok) {
+      phone = parsed.e164;
+    } else {
+      phoneError = sanitizeText(rawPhone, 40);
     }
-    phone = parsed.e164;
   }
 
   const utm: Record<string, string> = {};
@@ -174,6 +171,7 @@ export async function POST(req: NextRequest) {
   }
 
   const lead: Lead = { situation: text, phone, source, utm };
+  if (phoneError) lead.phoneError = phoneError;
 
   // Классификация ИИ — необязательное украшение карточки, не часть контракта
   // с клиентом: любой сбой (нет ключа, таймаут, ошибка, отказ модели) отдаёт

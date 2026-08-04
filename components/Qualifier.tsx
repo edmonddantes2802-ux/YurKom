@@ -4,6 +4,8 @@ import { useId, useRef, useState } from 'react';
 import Button from '@/components/ui/Button';
 import { reachGoal, collectUtm } from '@/lib/analytics';
 import { SITUATION_MIN, SITUATION_MAX, PHONE_INPUT_MAX } from '@/lib/limits';
+import { hasPlausiblePhoneShape } from '@/lib/phone-hint';
+import { TELEGRAM_URL } from '@/lib/contacts';
 
 type Status = 'idle' | 'sending' | 'success' | 'error';
 
@@ -26,15 +28,23 @@ export default function Qualifier({
 }) {
   const [message, setMessage] = useState('');
   const [phone, setPhone] = useState('');
+  const [phoneTouched, setPhoneTouched] = useState(false);
   const [status, setStatus] = useState<Status>('idle');
   const [errorText, setErrorText] = useState('');
   const startedRef = useRef(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
   const baseId = useId();
 
   const chipsLabelId = `${baseId}-chips`;
   const messageId = `${baseId}-message`;
   const phoneId = `${baseId}-phone`;
+  const phoneHintId = `${baseId}-phone-hint`;
+
+  // Подсказка — только после того, как поле тронули (blur или попытка
+  // отправки): на каждый набранный символ короткого номера подсказка мигала
+  // бы «неверно» ещё до того, как человек его дописал.
+  const phoneLooksInvalid = phoneTouched && !hasPlausiblePhoneShape(phone);
 
   function handleFocus() {
     if (!startedRef.current) {
@@ -59,6 +69,16 @@ export default function Qualifier({
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === 'sending') return;
+
+    // Явный мусор вместо номера — не отправляем и не теряем набранное:
+    // ни message, ни сам phone нигде не сбрасываются, только фокус уходит на
+    // поле и включается подсказка (она уже была бы видна, будь поле тронуто
+    // раньше — здесь мы это только гарантируем на случай прямого сабмита).
+    if (!hasPlausiblePhoneShape(phone)) {
+      setPhoneTouched(true);
+      phoneRef.current?.focus();
+      return;
+    }
 
     const form = e.currentTarget;
     const honeypot = (form.elements.namedItem('website') as HTMLInputElement | null)?.value ?? '';
@@ -102,6 +122,22 @@ export default function Qualifier({
           <p className="qualifier-status success">
             Мы изучим вашу ситуацию и свяжемся с вами в ближайшее время.
           </p>
+          {/* Телефон не оставлен — без него сами связаться не можем, поэтому
+              даём способ связаться самому. Текст — заглушка: финальную
+              формулировку пользователь пришлёт, посмотрев на реальный экран. */}
+          {!phone.trim() && (
+            <p className="qualifier-status success">
+              {'{{ТЕКСТ ССЫЛКИ НА БОТА}}'}{' '}
+              <a
+                href={TELEGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => reachGoal('click_telegram')}
+              >
+                Telegram
+              </a>
+            </p>
+          )}
         </div>
       </div>
     );
@@ -163,6 +199,7 @@ export default function Qualifier({
             над полем и так есть. */}
         <input
           className="ym-disable-keys"
+          ref={phoneRef}
           id={phoneId}
           name="phone"
           type="tel"
@@ -171,7 +208,15 @@ export default function Qualifier({
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           onFocus={handleFocus}
+          onBlur={() => setPhoneTouched(true)}
+          aria-invalid={phoneLooksInvalid || undefined}
+          aria-describedby={phoneLooksInvalid ? phoneHintId : undefined}
         />
+        {phoneLooksInvalid && (
+          <p className="qualifier-status error" id={phoneHintId}>
+            Проверьте номер телефона — например, +7 929 992-28-84
+          </p>
+        )}
 
         <div className="hp-field" aria-hidden="true">
           <label>
