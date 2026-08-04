@@ -20,6 +20,7 @@ import {
   FALLBACK_REPLY_DAY_REPEAT,
   FALLBACK_REPLY_NIGHT,
   FALLBACK_REPLY_NIGHT_REPEAT,
+  FALLBACK_REPLY_WEEKEND,
   type AiReply,
 } from '@/lib/bot-reply';
 import { resetAiMemory, rememberExchange } from '@/lib/ai-memory';
@@ -105,4 +106,27 @@ test('повтор ночью — тоже отдельный текст без 
   assert.equal(second, FALLBACK_REPLY_NIGHT_REPEAT);
   assert.doesNotMatch(second, NEAR_FUTURE_PROMISE);
   assert.doesNotMatch(second, new RegExp(PHONE.replace(/[+()]/g, '\\$&'), 'u'));
+});
+
+test('суббота 12:00 МСК — текст не обещает ответа в тот же день', () => {
+  resetAiMemory();
+  const saturdayNoon = new Date('2026-01-17T09:00:00Z'); // суббота, 12:00 МСК
+
+  const text = pickFallbackReply('chat-weekend', saturdayNoon);
+
+  assert.equal(text, FALLBACK_REPLY_WEEKEND);
+  assert.doesNotMatch(text, /утром/iu, 'выходной — не «завтра утром», юрист выйдет в понедельник');
+  assert.doesNotMatch(text, NEAR_FUTURE_PROMISE);
+  assert.match(text, /понедельник/iu);
+});
+
+test('выходной перекрывает рабочие часы буднего дня — суббота днём тоже нерабочая', () => {
+  resetAiMemory();
+  // Та же комбинация часа (14:00), что в будний день считалась бы рабочей.
+  const saturdayAfternoon = new Date('2026-01-17T11:00:00Z'); // суббота, 14:00 МСК
+
+  const text = pickFallbackReply('chat-weekend-afternoon', saturdayAfternoon);
+
+  assert.equal(text, FALLBACK_REPLY_WEEKEND);
+  assert.notEqual(text, FALLBACK_REPLY_DAY, 'выходной день не должен маскироваться под рабочий по одному часу');
 });

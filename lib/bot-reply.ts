@@ -33,20 +33,23 @@ export type { AiReply };
 export const AI_TIMEOUT_MS = 25_000;
 
 /**
- * Тексты деградации — заглушки, финальные формулировки согласуются отдельно.
+ * Тексты деградации.
  *
  * Раньше был один константный FALLBACK_REPLY на любой сбой ИИ: клиент получал
  * дословно один и тот же текст сколько угодно раз подряд (см. разбор в
  * WORKLOG, инцидент 13:37–13:38 — «Заявка принята...» дважды подряд на два
  * разных сообщения), а сам текст обещал «юрист свяжется в ближайшее время»
- * круглосуточно, включая ночь, когда это неправда.
+ * круглосуточно, включая ночь и выходные, когда это неправда.
  *
  * Два независимых измерения:
- *   1. время суток по Москве — рабочее (обещаем скорость, даём телефон) или
- *      ночное (не обещаем, телефон не даём — звонить всё равно некому);
- *   2. первый сбой в чате или уже не первый подряд — текст должен отличаться
- *      от того, что реально ушло клиенту прошлым сообщением, а не повторять
- *      его дословно.
+ *   1. когда по Москве — рабочее время буднего дня (обещаем скорость, даём
+ *      телефон), ночь буднего дня (не обещаем, телефон не даём, ждём «утром»)
+ *      или выходной целиком (тоже не обещаем, но не «утром» — юрист вернётся
+ *      только в понедельник);
+ *   2. первый сбой в чате или уже не первый подряд — будний текст должен
+ *      отличаться от того, что реально ушло клиенту прошлым сообщением, а не
+ *      повторять его дословно. У выходного варианта такой пары нет: сам факт
+ *      «сейчас выходной» не меняется от сообщения к сообщению в течение дня.
  */
 export const FALLBACK_REPLY_DAY = [
   'Передал ваше обращение юристу.',
@@ -63,13 +66,17 @@ export const FALLBACK_REPLY_DAY_REPEAT = [
 ].join('\n');
 
 export const FALLBACK_REPLY_NIGHT = [
-  'Обращение записал. Сейчас ночь — юрист прочитает утром, после 9:00.',
+  'Обращение записал. Сейчас ночь — юрист прочитает утром, после 8:00.',
   '',
   'Опишите пока ситуацию подробно: что произошло, когда, какие документы. Утром он увидит всё сразу.',
 ].join('\n');
 
 export const FALLBACK_REPLY_NIGHT_REPEAT = [
-  'Записал, всё сохранено. Юрист посмотрит утром, после 9:00.',
+  'Записал, всё сохранено. Юрист посмотрит утром, после 8:00.',
+].join('\n');
+
+export const FALLBACK_REPLY_WEEKEND = [
+  'Сообщение получено. Сейчас выходной — юрист вернётся в понедельник и посмотрит его в числе первых.',
 ].join('\n');
 
 const ALL_FALLBACK_REPLIES = new Set([
@@ -77,31 +84,38 @@ const ALL_FALLBACK_REPLIES = new Set([
   FALLBACK_REPLY_DAY_REPEAT,
   FALLBACK_REPLY_NIGHT,
   FALLBACK_REPLY_NIGHT_REPEAT,
+  FALLBACK_REPLY_WEEKEND,
 ]);
 
-/** Рабочее время по Москве: 9:00–21:00 обещаем скорую связь, за пределами — нет. */
-const DAY_START_HOUR = 9;
-const NIGHT_START_HOUR = 21;
+/** Рабочее время по Москве: будни 8:00–19:00 обещаем скорую связь, за пределами — нет. */
+const WORK_START_HOUR = 8;
+const WORK_END_HOUR = 19;
 
-function moscowHour(now: Date): number {
-  return Number(
-    new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', hour: '2-digit', hour12: false }).format(now),
-  );
-}
+/** Москва круглый год UTC+3, без сезонных переводов — смещение фиксированное. */
+const MOSCOW_OFFSET_MS = 3 * 60 * 60 * 1000;
 
-function isDaytimeMoscow(now: Date): boolean {
-  const hour = moscowHour(now);
-  return hour >= DAY_START_HOUR && hour < NIGHT_START_HOUR;
+/** `weekday`: 0 — воскресенье, 6 — суббота (как у Date#getUTCDay). */
+function moscowDateParts(now: Date): { hour: number; weekday: number } {
+  const shifted = new Date(now.getTime() + MOSCOW_OFFSET_MS);
+  return { hour: shifted.getUTCHours(), weekday: shifted.getUTCDay() };
 }
 
 /**
- * Выбирает текст деградации: время суток (МСК) плюс то, был ли последним
- * реальным ответом этому чату уже другой fallback — тогда берём вариант
- * «повтор», чтобы не прислать то же самое дословно второй раз подряд.
+ * Выбирает текст деградации: выходной по Москве перекрывает время суток —
+ * суббота и воскресенье целиком нерабочие, даже в часы, которые в будни были
+ * бы рабочими. Иначе — будний день, рабочее время либо ночь, плюс то, был ли
+ * последним реальным ответом этому чату уже другой fallback (тогда берём
+ * вариант «повтор», чтобы не прислать то же самое дословно второй раз
+ * подряд).
  */
 export function pickFallbackReply(chatId: string, now = new Date()): string {
+  const { hour, weekday } = moscowDateParts(now);
+  const isWeekend = weekday === 0 || weekday === 6;
+  if (isWeekend) return FALLBACK_REPLY_WEEKEND;
+
   const wasFallback = ALL_FALLBACK_REPLIES.has(getLastAssistantReply(chatId) ?? '');
-  if (isDaytimeMoscow(now)) {
+  const isWorkingHours = hour >= WORK_START_HOUR && hour < WORK_END_HOUR;
+  if (isWorkingHours) {
     return wasFallback ? FALLBACK_REPLY_DAY_REPEAT : FALLBACK_REPLY_DAY;
   }
   return wasFallback ? FALLBACK_REPLY_NIGHT_REPEAT : FALLBACK_REPLY_NIGHT;
