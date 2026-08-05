@@ -19,6 +19,14 @@
  *   - .env опасен в индексе git, а не на диске
  *   - расширенный набор шаблонов + эвристика энтропии
  *   - режимы --staged и --history
+ *
+ * Изменения в v2.6:
+ *   - --dist ищет папку сборки по списку: dist, out, build, .next/*
+ *   - серверным считается модуль с import 'server-only', а не файл без
+ *     "use client": модуль без директивы тоже уезжает в браузер, если его
+ *     импортирует клиентский компонент
+ *   - заглушка проверяется на найденном фрагменте, а не на всей строке
+ *   - SERVER_ONLY понимает структуру с src/ (src/app/api/, src/pages/api/)
  */
 
 import { readdir, readFile, stat } from 'node:fs/promises';
@@ -40,12 +48,21 @@ const MODE = {
   history: process.argv.includes('--history'),
 };
 
-// Профиль проекта: 'saas' или 'landing'.
-// saas    — серверные проверки (Docker, CORS, SQL), бюджет JS и деградация
-//           без JS применяются только к маркетинговым страницам, если есть.
-// landing — статика: бюджет JS, сырые цвета, деградация без JS.
-// Секреты проверяются одинаково в обоих профилях — это не настройка.
-const PROFILE = 'saas';
+// Что проверяем в этом проекте. Переключатели независимы: профиль как
+// единое целое оказался слишком крупной единицей — маркетинговый сайт
+// на Next.js хочет проверку токенов, но не бюджет JS в 7 КБ.
+// Секреты проверяются всегда, это не настройка.
+const CHECKS = {
+  server: true,    // Docker, CORS, SQL-конкатенация, eval — где есть сервер
+  tokens: true,    // сырые цвета вместо var(--…) — где дизайн-система
+  jsBudget: false, // бюджет JS в --dist — только для статики
+};
+
+// Совместимость со старой записью: PROFILE = 'saas' | 'landing'.
+// Если константа объявлена ниже, она переопределит CHECKS выше.
+const PROFILE = null;
+if (PROFILE === 'saas') Object.assign(CHECKS, { server: true, tokens: false, jsBudget: false });
+if (PROFILE === 'landing') Object.assign(CHECKS, { server: false, tokens: true, jsBudget: true });
 
 // Бюджет JS для собранного артефакта. Поднимается человеком осознанно.
 const JS_BUDGET_BYTES = 7 * 1024;
@@ -60,11 +77,11 @@ const SKIP_ALWAYS = new Set(['node_modules', '.git', 'dist', '.astro', '.next', 
 // Не сканируем только на стилевые правила (сырые цвета).
 const SKIP_STYLE_ONLY = new Set(['.claude', 'reference', 'design-system', 'scripts', 'docs']);
 
-// Файлы, где сырые цвета законны. Расширяет человек.
-const COLOR_ALLOWLIST = [
-  'src/styles/tokens.css',
-  'src/layouts/Layout.astro',
-];
+// Файлы, где сырые цвета законны — то есть сам файл токенов.
+// ЗАПОЛНЯЕТСЯ ПОД ПРОЕКТ, иначе первый же прогон выдаст находками весь
+// файл токенов. Astro: 'src/styles/tokens.css'. Next.js: 'app/globals.css'.
+// Расширяет человек, не агент.
+const COLOR_ALLOWLIST = ['app/globals.css', 'app/layout.tsx'];
 
 // Бинарное и заведомо шумное — чёрный список, всё остальное читаем.
 const SKIP_EXT = new Set([
@@ -173,19 +190,30 @@ function scannable(rel) {
 const SERVER_ONLY = [
   /^app\/api\//,                  // Next.js App Router — обработчики
   /^pages\/api\//,                // Next.js Pages Router
+  /^src\/app\/api\//,             // то же в проектах со структурой src/
+  /^src\/pages\/api\//,
   /(^|\/)route\.(m?[jt]s)$/,      // route handler в любом месте app/
   /(^|\/)middleware\.(m?[jt]s)$/, // middleware — сервер/edge
   /\.server\.(m?[jt]sx?)$/,       // явная серверная пометка в имени
 ];
 
-const isClientFile = (rel) =>
-  (rel.startsWith('src/') || rel.startsWith('public/') || rel.startsWith('app/')) &&
-  !SERVER_ONLY.some((re) => re.test(rel));
+// Директива "use client" НЕ является признаком клиентского файла: модуль
+// без неё, импортированный клиентским компонентом, тоже уезжает в браузер.
+// Признак серверного — импорт пакета server-only: он роняет сборку при
+// попытке затащить модуль в клиент, то есть защищает кодом, а не словами.
+const SERVER_ONLY_IMPORT_RE = /^\s*import\s+['"]server-only['"]/m;
 
-const inStyleScope = (rel) => {
+const isServerPath = (rel) => SERVER_ONLY.some((re) => re.test(rel));
+
+const isClientFile = (rel, text) =>
+  (rel.startsWith('src/') || rel.startsWith('public/') || rel.startsWith('app/')) &&
+  !isServerPath(rel) &&
+  !(text && SERVER_ONLY_IMPORT_RE.test(text));
+
+const inStyleScope = (rel, client) => {
   const top = rel.split('/')[0];
   if (SKIP_STYLE_ONLY.has(top)) return false;
-  return isClientFile(rel) && !COLOR_ALLOWLIST.includes(rel) && STYLE_EXT.has(extname(rel));
+  return client && !COLOR_ALLOWLIST.includes(rel) && STYLE_EXT.has(extname(rel));
 };
 
 /* =============================================================== энтропия */
@@ -221,9 +249,9 @@ function checkEntropy(rel, text) {
 const DOCKERISH = (rel) =>
   /(^|\/)(docker-compose[^/]*\.ya?ml|compose\.ya?ml|Dockerfile[^/]*)$/.test(rel);
 
-function checkSaas(rel, lines) {
+function checkSaas(rel, lines, client) {
   const isDocker = DOCKERISH(rel);
-  const isServerCode = /\.(js|mjs|ts|py|go|rb|php)$/.test(rel) && !isClientFile(rel);
+  const isServerCode = /\.(js|mjs|ts|py|go|rb|php)$/.test(rel) && !client;
 
   lines.forEach((line, i) => {
     const at = `${rel}:${i + 1}`;
@@ -278,13 +306,18 @@ async function scanFile(rel) {
   if (text.includes('\u0000')) return; // бинарь
 
   const lines = text.split('\n');
+  const client = isClientFile(rel, text);
 
   // секреты — во всём, включая комментарии и .claude
   for (const pat of SECRET_PATTERNS) {
-    if (pat.clientOnly && !isClientFile(rel)) continue;
+    if (pat.clientOnly && !client) continue;
     lines.forEach((line, i) => {
-      if (!pat.re.test(line)) return;
-      if (PLACEHOLDER_RE.test(line)) return;
+      const m = pat.re.exec(line);
+      if (!m) return;
+      // Заглушка проверяется на НАЙДЕННОМ фрагменте, а не на всей строке:
+      // иначе слово mock, угловые скобки или URL в той же строке погасили бы
+      // настоящий ключ. Комментарий «# укажите здесь: sk-ant-…» обязан падать.
+      if (PLACEHOLDER_RE.test(m[0])) return;
       if (rel === SELF) return; // сам гейт: точный путь, вычисленный при запуске
       problem('СЕКРЕТ', `${rel}:${i + 1}`, `${pat.name}. ${pat.why || 'Значения секретов в репозитории быть не должно.'}`);
     });
@@ -292,8 +325,8 @@ async function scanFile(rel) {
 
   checkEntropy(rel, text);
 
-  // сырые цвета — только в профиле landing
-  if (PROFILE === 'landing' && inStyleScope(rel)) {
+  // сырые цвета — если в проекте есть дизайн-система на токенах
+  if (CHECKS.tokens && inStyleScope(rel, client)) {
     lines.forEach((line, i) => {
       // убираем законные var(--…) и проверяем остаток строки:
       // «var(--fg); background:#f00» больше не проходит
@@ -304,8 +337,8 @@ async function scanFile(rel) {
     });
   }
 
-  // серверные проверки — профиль saas
-  if (PROFILE === 'saas') checkSaas(rel, lines);
+  // серверные проверки — где есть сервер
+  if (CHECKS.server) checkSaas(rel, lines, client);
 }
 
 async function checkEnvHygiene(allFiles) {
@@ -387,14 +420,24 @@ async function checkHistory() {
   if (!found) notes.push('история чиста');
 }
 
+// Куда собирается проект. Проверяется то, что уходит в браузер.
+// .next/server/** исполняется на сервере — там значения окружения законны,
+// сканировать его значит собирать ложные срабатывания.
+const BUILD_DIRS = ['dist', 'out', 'build', '.next/static', '.next/standalone'];
+
 async function checkDist() {
-  const distDir = join(ROOT, 'dist');
-  try {
-    await stat(distDir);
-  } catch {
-    problem('СБОРКА', 'dist', 'Папки нет. Сначала npm run build.');
+  const found = [];
+  for (const d of BUILD_DIRS) {
+    try {
+      await stat(join(ROOT, d));
+      found.push(d);
+    } catch { /* нет такой папки — нормально */ }
+  }
+  if (!found.length) {
+    problem('СБОРКА', BUILD_DIRS.join(' / '), 'Ни одной папки сборки нет. Сначала npm run build.');
     return;
   }
+  notes.push(`сборка: ${found.join(', ')}`);
 
   const files = [];
   const walkDist = async (dir) => {
@@ -404,7 +447,7 @@ async function checkDist() {
       else files.push(full);
     }
   };
-  await walkDist(distDir);
+  for (const d of found) await walkDist(join(ROOT, d));
 
   // последняя линия обороны: dist — это то, что видит браузер,
   // поэтому clientOnly-шаблоны здесь проверяются ОБЯЗАТЕЛЬНО
@@ -420,8 +463,8 @@ async function checkDist() {
     }
   }
 
-  // бюджет JS с учётом инлайн-скриптов — только для landing
-  if (PROFILE === 'landing') {
+  // бюджет JS с учётом инлайн-скриптов — только если включён
+  if (CHECKS.jsBudget) {
   let jsBytes = 0;
   for (const file of files) {
     if (extname(file) === '.js') jsBytes += (await stat(file)).size;
@@ -439,7 +482,7 @@ async function checkDist() {
   } else {
     notes.push(`JS ${kb} из ${JS_BUDGET_BYTES / 1024} КБ`);
   }
-  } // конец блока landing
+  } // конец блока бюджета JS
 
   // заголовки безопасности: наличие конфигурации
   const headerConfigs = ['dist/_headers', 'public/_headers', 'netlify.toml', 'vercel.json', 'nginx.conf', 'Caddyfile'];
