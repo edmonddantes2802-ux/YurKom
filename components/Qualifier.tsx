@@ -117,26 +117,35 @@ export default function Qualifier({
   if (status === 'success') {
     return (
       <div className="qualifier-wrap" id="qualifier" data-reveal data-reveal-delay="3">
+        {/* Телефон не оставлен — сами связаться не можем, поэтому и заголовок,
+            и текст другие: «свяжемся с вами» без номера было бы обещанием,
+            которое нечем выполнить. Вместо него — способ написать самому,
+            кнопкой, а не сноской мелким шрифтом. */}
         <div className="qualifier notched qualifier-success">
-          <h2>Заявка отправлена</h2>
-          <p className="qualifier-status success">
-            Мы изучим вашу ситуацию и свяжемся с вами в ближайшее время.
-          </p>
-          {/* Телефон не оставлен — без него сами связаться не можем, поэтому
-              даём способ связаться самому. Текст — заглушка: финальную
-              формулировку пользователь пришлёт, посмотрев на реальный экран. */}
-          {!phone.trim() && (
-            <p className="qualifier-status success">
-              {'{{ТЕКСТ ССЫЛКИ НА БОТА}}'}{' '}
+          {phone.trim() ? (
+            <>
+              <h2>Заявка отправлена</h2>
+              <p className="qualifier-status success">
+                Мы изучим вашу ситуацию и свяжемся с вами в ближайшее время.
+              </p>
+            </>
+          ) : (
+            <>
+              <h2>Заявка принята</h2>
+              <p className="qualifier-status qualifier-success-note">
+                Телефон вы не оставили — чтобы мы могли ответить, напишите нам в
+                Telegram. Там же можно сразу описать детали.
+              </p>
               <a
+                className="btn btn-primary qualifier-success-cta"
                 href={TELEGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => reachGoal('click_telegram')}
               >
-                Telegram
+                Написать в Telegram
               </a>
-            </p>
+            </>
           )}
         </div>
       </div>
