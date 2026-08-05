@@ -1571,3 +1571,21 @@ Lighthouse, n=10 на сторону, медиана (диапазон):
 **Проверки:** `npm run build` — 14 страниц, зелёный; `npm run guard` — «Гейт пройден»; `npx tsc --noEmit` — exit 0.
 
 **Коммит:** см. hash этого коммита в git log. Ветка `fix/lead-phone-handling`, по указанию пользователя не мержится и не пушится.
+
+---
+
+## 2026-08-05 11:35 — Сведение четырёх веток в main и полная самопроверка
+
+**Что просили.** `git checkout main`, последовательный мерж `fix/bot-idempotency-and-degradation`, `fix/a11y-contrast-focus`, `fix/fallback-weekend-hours`, `fix/lead-phone-handling`, затем `npm test && npm run guard && npm run build`.
+
+**Что сделал.** Мержи прошли без единого конфликта. Первые два — `Already up to date`: `main` уже стоял на `095ef14` (вершина `fix/bot-idempotency-and-degradation`), а `fix/a11y-contrast-focus` (`893ce46`) оказался его предком, ветки лежали в одну линию. `fix/fallback-weekend-hours` (`7b1093b`) уехал fast-forward — два коммита, `lib/bot-reply.ts` и новый `test/bot-reply-fallback-variants.test.ts`. `fix/lead-phone-handling` (`705fc18`) разошёлся с этой линией и слился стратегией `ort` настоящим merge-коммитом `8a8bdc3` — 9 файлов, три новых (`lib/phone-hint.ts`, `test/lead-route.test.ts`, `test/phone-hint.test.ts`).
+
+**Самопроверка.** `npm test` — 50 тестов, 0 падений. Убедился по именам, что новые файлы действительно подхватились раннером, а не потерялись при дискавери: прошли «кривой телефон не отклоняет заявку», семь тестов эвристики `phone-hint`, четыре про выходные и ближайшее рабочее окно. `npm run guard` — «Гейт пройден». `npm run build` — компиляция 6.0s, типы валидны, 14 страниц, все шесть посадочных на месте, три динамических роута (`/api/health`, `/api/lead`, `/api/telegram/webhook`) не свалились в статику, shared JS 103 kB.
+
+**Затронутые файлы:** только `WORKLOG.md` правился руками; остальное принесено мержами — `lib/bot-reply.ts`, `lib/phone-hint.ts`, `lib/telegram.ts`, `app/api/lead/route.ts`, `app/globals.css`, `components/Qualifier.tsx`, `.claude/settings.local.json`, четыре файла в `test/`.
+
+**Отступления и спорные решения.**
+1. **Не пушил.** В списке команд `git push` не было, а действующее правило — в main своим ходом не пушить. Локальный `main` сейчас на 5 коммитов впереди `origin/main`, включая merge-коммит. Пуш — по отдельной команде.
+2. **Мержил через `--no-edit`.** Иначе git открыл бы редактор сообщения и команда повисла бы в неинтерактивной оболочке. Сообщение merge-коммита — дефолтное.
+
+**Коммит:** запись коммитится вместе с этим текстом, хеш — в `git log` следующим за `8a8bdc3`.
