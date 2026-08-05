@@ -776,6 +776,19 @@ a:hover { color: var(--color-accent-hover); }
   margin-bottom: 0.75rem;
 }
 
+/* Текст под заголовком в варианте «без телефона» — нейтральный, не золотой:
+   акцент на этом экране один, и это кнопка. Три золотых слоя подряд
+   (заголовок, абзац, кнопка) съедали бы её. */
+.qualifier-success-note { color: var(--color-text-body); }
+
+/* Кнопка «Написать в Telegram» на экране успеха без телефона.
+   max-width — чтобы на 360px кнопка ужималась внутрь карточки, а не
+   растягивала её в горизонтальный скролл. */
+.qualifier-success-cta {
+  margin-top: 1.5rem;
+  max-width: 100%;
+}
+
 /* ==========================================================================
    Button
    ========================================================================== */
@@ -810,6 +823,12 @@ a:hover { color: var(--color-accent-hover); }
   background: var(--color-accent-hover);
   border-color: var(--color-accent-hover);
 }
+
+/* Кнопка, сделанная ссылкой. Глобальное `a:hover` (специфичность выше, чем у
+   `.btn-primary`) перекрашивало текст в акцент — на золотом фоне он исчезал.
+   Возвращаем контрастный цвет явно; селектор с тегом бьёт `a:hover`. */
+a.btn-primary,
+a.btn-primary:hover { color: var(--color-accent-contrast); }
 
 .btn-ghost {
   background: transparent;

@@ -188,6 +188,13 @@ export type LeadPayload = {
    * заявке уйти: карточка просто выглядит как раньше, без этого блока.
    */
   aiSummary?: { directionLabel: string; urgency: string; summary: string };
+  /**
+   * Что клиент реально ввёл в поле телефона, если это не удалось разобрать
+   * как номер (`phone` в этом случае пустой). Заявка всё равно уходит —
+   * ситуация клиента ценнее валидного номера, а команда видит сырой ввод и
+   * может перезвонить сама, если он всё же похож на номер с опечаткой.
+   */
+  phoneError?: string;
 };
 
 /**
@@ -215,8 +222,13 @@ export function formatLead(lead: LeadPayload, ip: string, now = new Date()): str
     lead.situation,
     '',
     `Телефон: ${lead.phone || 'не указан'}`,
-    `Страница: ${lead.source}`,
   );
+
+  if (lead.phoneError) {
+    lines.push(`Телефон введён с ошибкой: ${lead.phoneError}`);
+  }
+
+  lines.push(`Страница: ${lead.source}`);
 
   const utmPairs = Object.entries(lead.utm);
   if (utmPairs.length > 0) {
