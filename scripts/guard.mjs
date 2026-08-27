@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 /**
- * Универсальный гейт проекта. Версия 2.
+ * Универсальный гейт проекта.
+ * Версия — в заголовке Приложения А базы; extract-guard.mjs
+ * вписывает её в шапку сгенерированного файла. Здесь не дублируется:
+ * два номера в двух местах расходятся.
  *
  * Обычный скрипт с кодом выхода — работает независимо от того, что решила
  * модель в конкретной сессии.
@@ -27,6 +30,65 @@
  *     импортирует клиентский компонент
  *   - заглушка проверяется на найденном фрагменте, а не на всей строке
  *   - SERVER_ONLY понимает структуру с src/ (src/app/api/, src/pages/api/)
+ *
+ * v2.7:
+ *   - вместо PROFILE — три независимых переключателя CHECKS:
+ *     server / tokens / jsBudget. Профиль как единое целое оказался
+ *     слишком крупной единицей: маркетинговый сайт на Next.js хочет
+ *     проверку токенов, но не бюджет JS в 7 КБ.
+ *     Старая запись PROFILE = 'saas' | 'landing' продолжает работать.
+ *
+ * v2.8:
+ *   - COLOR_ALLOWLIST в эталоне пустой: пути проектные, заполняются
+ *     при установке. Раньше он ехал в любой проект со списком от Astro.
+ *
+ * v2.9:
+ *   - клиентская зона задаётся списком CLIENT_PREFIXES; добавлена
+ *     корневая components/ — у Next.js там лежит весь UI, и без неё
+ *     проверка токенов не видела именно те файлы, ради которых включена.
+ *
+ * v2.10:
+ *   - только правка комментариев: убран второй номер версии в шапке
+ *     и дубль строки перед PLACEHOLDER_RE. Поведение не менялось.
+ *
+ * v2.11:
+ *   - npm audit в гейте: критические блокируют, высокие — предупреждением
+ *     со списком пакетов. Правило было записано в базе (5.3), но кода
+ *     под него не существовало. В режиме --staged не запускается:
+ *     хук должен быть быстрым и работать офлайн. Недоступность сети —
+ *     предупреждение «проверка не выполнена», а не молчаливый зелёный.
+ *
+ * v2.12:
+ *   - SOFT_CONTEXT: в тестах, фикстурах, .env.example и документации
+ *     ЭВРИСТИЧЕСКИЙ шаблон «присвоение секрета» понижается до
+ *     предупреждения. Настоящие форматы ключей блокируют и там:
+ *     ключ, закоммиченный в тест, утёк точно так же.
+ *   - LINE_ALLOWLIST: точечные исключения вида 'путь:строка',
+ *     вписывает человек. Пустой в эталоне.
+ *
+ * v2.13:
+ *   - .env.example: предупреждение только по переменным, чьё имя намекает
+ *     на секрет. PORT и NODE_ENV в примере законны, а сорок предупреждений
+ *     о них — шум, который перестают читать.
+ *   - протухшие записи LINE_ALLOWLIST называются в отчёте: исключение,
+ *     которое ни на что не совпало, — мусор в реестре.
+ *
+ * v2.14:
+ *   - локальный .env не сканируется на секреты: там им и место. Опасен
+ *     .env в индексе git — это ловит checkEnvHygiene и блокирует.
+ *   - конфиги тестов вида vitest.integration.config.ts попадают
+ *     в мягкий контекст: раньше совпадало только vitest.config.ts.
+ *   - softWhen у строки подключения: фикстура с локальным хостом
+ *     в тестах — предупреждение, прод-адрес в тесте — по-прежнему находка.
+ *
+ * v2.15:
+ *   - недоступность реестра больше не читается как «npm audit чист»:
+ *     ответ без metadata.vulnerabilities — это несостоявшаяся проверка,
+ *     она называется предупреждением. Раньше ветка «чисто» срабатывала
+ *     на объекте ошибки.
+ *   - хост в строке подключения определяется по виду, а не по списку:
+ *     доменное имя с буквенной зоной — настоящий адрес и находка;
+ *     host, localhost, 127.0.0.1 — фикстура.
  */
 
 import { readdir, readFile, stat } from 'node:fs/promises';
@@ -83,6 +145,27 @@ const SKIP_STYLE_ONLY = new Set(['.claude', 'reference', 'design-system', 'scrip
 // Расширяет человек, не агент.
 const COLOR_ALLOWLIST = ['app/globals.css', 'app/layout.tsx'];
 
+// Мягкий контекст: тесты, фикстуры, примеры, документация. Здесь ЭВРИСТИЧЕСКИЕ
+// шаблоны (присвоение по имени переменной) понижаются до предупреждения —
+// `const TOKEN = 'test-value'` в тесте это не утечка, а фикстура.
+// ВАЖНО: настоящие форматы ключей (sk-ant-, AKIA, токен Telegram, JWT)
+// блокируют и здесь. Ключ, закоммиченный в тест, утёк точно так же.
+const SOFT_CONTEXT = [
+  /(^|\/)(tests?|__tests__|__mocks__|e2e|fixtures|mocks|docs|screenshots)\//,
+  /\.(test|spec)\.[jt]sx?$/,
+  /(^|\/)\.env\.(example|sample|template)$/,
+  /(^|\/)prisma\/proof-/,
+  /(^|\/)(vitest|playwright|jest|cypress)[.\w-]*\.config\.[cm]?[jt]s$/,
+];
+
+// Точечные исключения строк: 'путь:строка'. Вписывает ЧЕЛОВЕК, по одной
+// строке, с причиной в комментарии. Не диапазоны и не файлы целиком.
+const LINE_ALLOWLIST = [];
+
+// Имена переменных окружения, у которых значение в .env.example — находка.
+// Остальные (PORT, NODE_ENV, PAYMENT_PROVIDER) в примере законны.
+const ENV_SECRET_KEY_RE = /TOKEN|SECRET|PASS|KEY|CRED|AUTH|SALT|DSN|PRIVATE/i;
+
 // Бинарное и заведомо шумное — чёрный список, всё остальное читаем.
 const SKIP_EXT = new Set([
   '.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.ico', '.svg',
@@ -109,11 +192,27 @@ const SECRET_PATTERNS = [
   { name: 'npm token',                 re: /\bnpm_[A-Za-z0-9]{36}\b/ },
   { name: 'Supabase service_role',     re: /\bservice_role\b[\s\S]{0,80}?eyJ[A-Za-z0-9_-]{10,}/ },
   { name: 'JWT с полезной нагрузкой',  re: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/ },
-  { name: 'строка подключения с паролем', re: /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp):\/\/[^:\/\s]+:[^@\s]{4,}@/ },
+  {
+    name: 'строка подключения с паролем',
+    re: /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp):\/\/[^:\/\s]+:[^@\s]{4,}@([^\s:\/'"`]+)/,
+    // Формат, а не догадка по имени: блокирует везде. Исключение — фикстура
+    // с локальным хостом в тестовом контексте: postgres://u:p@localhost это
+    // не утечка. Прод-адрес в тесте остаётся находкой.
+    // Список хостов вести бессмысленно — фикстуры называют базу как угодно
+    // (host, dbhost, mydb). Признак настоящего адреса — доменное имя
+    // с буквенной зоной: db.prod.company.com. Без точки или с цифровой
+    // концовкой (localhost, host, 127.0.0.1) это фикстура.
+    softWhen: (m) => !/\.[a-z]{2,}$/i.test(m[1] || ''),
+  },
   {
     name: 'присвоение секрета в коде',
     re: /\b(?:[A-Za-z_]*(?:TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|PRIVATE_?KEY|ACCESS_?KEY|CLIENT_?SECRET|CHAT_ID|WEBHOOK_URL)[A-Za-z_]*)\s*['"`]?\s*[:=]\s*['"`][^'"`\s${}]{8,}/i,
     why: 'Значение секрета в коде. Должно приходить из окружения.',
+    // Эвристика по имени переменной, а не формат ключа: в тестах и примерах
+    // она срабатывает законно. В мягком контексте (SOFT_CONTEXT) понижается
+    // до предупреждения. Настоящие форматы ключей этого флага не имеют
+    // и блокируют везде: ключ в тесте — такой же утёкший ключ.
+    heuristic: true,
   },
   {
     name: 'обращение к чужому API из клиента',
@@ -123,7 +222,6 @@ const SECRET_PATTERNS = [
   },
 ];
 
-// Строки-заглушки: не считаем их утечкой.
 // Строки-заглушки: не считаем их утечкой.
 // Внимание: `\b` действует только на альтернативы, начинающиеся со словарного
 // символа. Ветки `<...>`, `...` и `****` начинались с несловарного символа
@@ -137,6 +235,9 @@ const COLOR_RE = /#[0-9a-fA-F]{3,8}\b|\b(?:rgb|rgba|hsl|hsla)\(/;
 const STYLE_EXT = new Set(['.astro', '.css', '.scss', '.ts', '.js', '.tsx', '.jsx', '.vue', '.svelte']);
 
 /* =================================================================== вывод */
+
+// Какие точечные исключения реально сработали — чтобы поймать протухшие.
+const allowlistHits = new Set();
 
 const problems = [];
 const warnings = [];
@@ -155,6 +256,18 @@ const git = (cmd) => {
   }
 };
 const hasGit = git('rev-parse --is-inside-work-tree') !== null;
+
+// Что под контролем версий. Нужно, чтобы отличить .env на диске (там
+// секретам и место) от .env в индексе (это утечка, ловит checkEnvHygiene).
+const TRACKED = hasGit
+  ? new Set((git('ls-files') || '').split('\n').filter(Boolean))
+  : null;
+
+// Файл окружения, не пример. Секреты в нём законны, пока он не в индексе.
+const isLocalEnvFile = (rel) =>
+  /(^|\/)\.env(\..*)?$/.test(rel) &&
+  !/\.(example|sample|template)$/.test(rel) &&
+  !(TRACKED && TRACKED.has(rel));
 
 /* ================================================================== обход */
 
@@ -204,9 +317,15 @@ const SERVER_ONLY = [
 const SERVER_ONLY_IMPORT_RE = /^\s*import\s+['"]server-only['"]/m;
 
 const isServerPath = (rel) => SERVER_ONLY.some((re) => re.test(rel));
+const isSoftContext = (rel) => SOFT_CONTEXT.some((re) => re.test(rel));
+
+// Корневые папки, откуда код уезжает в браузер. ПРОВЕРИТЬ ПОД ПРОЕКТ:
+// у Next.js компоненты часто лежат в корневой components/, а не в src/ —
+// без неё проверка токенов не видит именно тот UI, ради которого включена.
+const CLIENT_PREFIXES = ['src/', 'public/', 'app/', 'components/', 'ui/'];
 
 const isClientFile = (rel, text) =>
-  (rel.startsWith('src/') || rel.startsWith('public/') || rel.startsWith('app/')) &&
+  CLIENT_PREFIXES.some((p) => rel.startsWith(p)) &&
   !isServerPath(rel) &&
   !(text && SERVER_ONLY_IMPORT_RE.test(text));
 
@@ -308,8 +427,12 @@ async function scanFile(rel) {
   const lines = text.split('\n');
   const client = isClientFile(rel, text);
 
+  // Локальный .env не сканируем на секреты: там им и место. Опасен .env
+  // в индексе git — это отдельная проверка checkEnvHygiene, и она блокирует.
+  const skipSecrets = isLocalEnvFile(rel);
+
   // секреты — во всём, включая комментарии и .claude
-  for (const pat of SECRET_PATTERNS) {
+  for (const pat of skipSecrets ? [] : SECRET_PATTERNS) {
     if (pat.clientOnly && !client) continue;
     lines.forEach((line, i) => {
       const m = pat.re.exec(line);
@@ -319,11 +442,18 @@ async function scanFile(rel) {
       // настоящий ключ. Комментарий «# укажите здесь: sk-ant-…» обязан падать.
       if (PLACEHOLDER_RE.test(m[0])) return;
       if (rel === SELF) return; // сам гейт: точный путь, вычисленный при запуске
-      problem('СЕКРЕТ', `${rel}:${i + 1}`, `${pat.name}. ${pat.why || 'Значения секретов в репозитории быть не должно.'}`);
+      const at = `${rel}:${i + 1}`;
+      if (LINE_ALLOWLIST.includes(at)) { allowlistHits.add(at); return; }
+      const text = `${pat.name}. ${pat.why || 'Значения секретов в репозитории быть не должно.'}`;
+      // Эвристика в тестах и примерах — предупреждение, а не блокировка:
+      // иначе гейт валит фикстуры, его начинают обходить, и он умирает.
+      const soft = isSoftContext(rel) && (pat.heuristic || (pat.softWhen && pat.softWhen(m)));
+      if (soft) warn('СЕКРЕТ?', at, `${text} Контекст тестовый — проверить глазами.`);
+      else problem('СЕКРЕТ', at, text);
     });
   }
 
-  checkEntropy(rel, text);
+  if (!skipSecrets) checkEntropy(rel, text);
 
   // сырые цвета — если в проекте есть дизайн-система на токенах
   if (CHECKS.tokens && inStyleScope(rel, client)) {
@@ -371,9 +501,14 @@ async function checkEnvHygiene(allFiles) {
     const ex = await readFile(join(ROOT, '.env.example'), 'utf8');
     ex.split('\n').forEach((line, i) => {
       const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.+)$/);
-      if (m && m[2].trim() && !PLACEHOLDER_RE.test(m[2])) {
-        warn('ОКРУЖЕНИЕ', `.env.example:${i + 1}`, `${m[1]} содержит значение. В примере только имена.`);
-      }
+      if (!m) return;
+      // Ругаемся только на переменные, чьё имя намекает на секрет.
+      // PORT=3000 и NODE_ENV=development в примере полезны как документация;
+      // сорок предупреждений о них превращают вывод в шум, который не читают.
+      if (!ENV_SECRET_KEY_RE.test(m[1])) return;
+      const value = m[2].trim().replace(/^['"`]|['"`]$/g, '');
+      if (!value || PLACEHOLDER_RE.test(value)) return;
+      warn('ОКРУЖЕНИЕ', `.env.example:${i + 1}`, `${m[1]} содержит значение. В примере только имена.`);
     });
   } catch { /* нет файла — ок */ }
 }
@@ -492,6 +627,70 @@ async function checkDist() {
   }
 }
 
+/* ========================================================== зависимости */
+
+// npm audit требует сети и занимает секунды, поэтому в режиме индекса
+// (pre-commit) не запускается: хук обязан быть быстрым и работать офлайн.
+// Настоящая проверка — в CI, где сеть есть и обойти нельзя.
+async function checkDependencies() {
+  if (MODE.staged) return;
+  try {
+    await stat(join(ROOT, 'package.json'));
+  } catch {
+    return; // не node-проект
+  }
+
+  let out;
+  try {
+    out = execSync('npm audit --json', {
+      cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+    });
+  } catch (e) {
+    // ненулевой код выхода = найдены уязвимости, отчёт всё равно в stdout
+    out = e.stdout;
+  }
+
+  if (!out) {
+    // сети нет, реестр недоступен, npm не установлен — проверка НЕ состоялась.
+    // Молчать нельзя: непроверенное называется явно, а не считается чистым.
+    warn('ЗАВИСИМОСТИ', 'npm audit', 'Проверка не выполнена (нет сети или npm). Это не значит «уязвимостей нет» — прогнать вручную.');
+    return;
+  }
+
+  let report;
+  try {
+    report = JSON.parse(out);
+  } catch {
+    warn('ЗАВИСИМОСТИ', 'npm audit', 'Ответ npm audit не разобрался как JSON. Прогнать вручную.');
+    return;
+  }
+
+  // npm при сетевой ошибке отдаёт JSON с полем error и нулевым кодом разбора:
+  // структура похожа на отчёт, но счётчиков в ней нет. Считать это «чисто» —
+  // ровно тот молчаливый зелёный статус, ради которого гейт и существует.
+  const counts = report?.metadata?.vulnerabilities;
+  if (!counts || typeof counts.total !== 'number') {
+    const why = report?.error?.summary || report?.message || 'ответ без счётчиков уязвимостей';
+    warn('ЗАВИСИМОСТИ', 'npm audit', `Проверка НЕ выполнена: ${String(why).slice(0, 120)}. Это не значит «уязвимостей нет» — прогнать при доступной сети.`);
+    return;
+  }
+  const named = (level) =>
+    Object.entries(report.vulnerabilities || {})
+      .filter(([, v]) => v.severity === level)
+      .map(([name]) => name);
+
+  if (counts.critical > 0) {
+    problem('ЗАВИСИМОСТИ', 'npm audit', `Критических уязвимостей: ${counts.critical} — ${named('critical').join(', ') || 'см. npm audit'}. Обновить или заменить пакет; деплоить нельзя.`);
+  }
+  if (counts.high > 0) {
+    warn('ЗАВИСИМОСТИ', 'npm audit', `Высоких уязвимостей: ${counts.high} — ${named('high').join(', ') || 'см. npm audit'}. Разобрать: границы исправлений уезжают лесенкой, версию проверять по базе на сегодня.`);
+  }
+  const total = counts.total || 0;
+  if (!counts.critical && !counts.high) {
+    notes.push(total ? `npm audit: критических и высоких нет (всего ${total})` : 'npm audit чист');
+  }
+}
+
 /* ==================================================================== run */
 
 let targets;
@@ -506,11 +705,22 @@ for (const rel of targets) await scanFile(rel);
 
 const allFiles = MODE.staged ? targets : (await walk(ROOT));
 await checkEnvHygiene(allFiles);
+await checkDependencies();
 
 if (MODE.history) await checkHistory();
 if (MODE.dist) await checkDist();
 
 /* ================================================================= отчёт */
+
+// Исключение, которое больше ни на что не совпадает, — мусор в реестре:
+// строка сдвинулась или находка ушла. Устаревший реестр врёт хуже пустого.
+if (!MODE.staged) {
+  for (const key of LINE_ALLOWLIST) {
+    if (!allowlistHits.has(key)) {
+      warn('ИСКЛЮЧЕНИЕ', key, 'Точечное исключение ни на что не совпало: строка сдвинулась или находка ушла. Удалить из LINE_ALLOWLIST или проверить заново.');
+    }
+  }
+}
 
 if (warnings.length) {
   console.error('\n  ПРЕДУПРЕЖДЕНИЯ (не блокируют, но назови их человеку)\n');
