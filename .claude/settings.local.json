@@ -218,7 +218,8 @@
       "Bash(claude plugin *)",
       "PowerShell(npx tsc --noEmit 2>&1 | Select-Object -Last 20; \"tsc exit: $LASTEXITCODE\")",
       "Bash(curl *)",
-      "PowerShell($paths = @\\(\"C:\\\\Program Files\\\\Google\\\\Chrome\\\\Application\\\\chrome.exe\",\"C:\\\\Program Files \\(x86\\)\\\\Google\\\\Chrome\\\\Application\\\\chrome.exe\",\"$env:LOCALAPPDATA\\\\Google\\\\Chrome\\\\Application\\\\chrome.exe\"\\); $chrome = $paths | Where-Object { Test-Path $_ } | Select-Object -First 1; if \\(-not $chrome\\) { \"NOT FOUND\" } else { $p = Start-Process -FilePath $chrome -ArgumentList '--headless=new','--disable-gpu','--remote-debugging-port=9222','--user-data-dir=C:\\\\temp\\\\chrome-debug-yurkom','--no-first-run','--window-size=360,740','about:blank' -PassThru; \"chrome PID: $\\($p.Id\\)\"; Start-Sleep -Seconds 3; \\(Invoke-WebRequest -UseBasicParsing http://127.0.0.1:9222/json/version\\).Content })"
+      "PowerShell($paths = @\\(\"C:\\\\Program Files\\\\Google\\\\Chrome\\\\Application\\\\chrome.exe\",\"C:\\\\Program Files \\(x86\\)\\\\Google\\\\Chrome\\\\Application\\\\chrome.exe\",\"$env:LOCALAPPDATA\\\\Google\\\\Chrome\\\\Application\\\\chrome.exe\"\\); $chrome = $paths | Where-Object { Test-Path $_ } | Select-Object -First 1; if \\(-not $chrome\\) { \"NOT FOUND\" } else { $p = Start-Process -FilePath $chrome -ArgumentList '--headless=new','--disable-gpu','--remote-debugging-port=9222','--user-data-dir=C:\\\\temp\\\\chrome-debug-yurkom','--no-first-run','--window-size=360,740','about:blank' -PassThru; \"chrome PID: $\\($p.Id\\)\"; Start-Sleep -Seconds 3; \\(Invoke-WebRequest -UseBasicParsing http://127.0.0.1:9222/json/version\\).Content })",
+      "Bash(echo \"=== exit=$? ===\")"
     ]
   }
 }
