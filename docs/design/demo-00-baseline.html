@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0f12">
+<title>Митрагост — антикризисная юридическая защита бизнеса (baseline)</title>
+
+<!--
+  ТОЧКА ОТСЧЁТА. Реплика текущего вида mitragost.ru в одном файле.
+  Собрано 2026-09-01 из: app/globals.css, app/layout.tsx, components/Header.tsx,
+  components/HomeHero.tsx, components/Qualifier.tsx, components/Services.tsx,
+  components/Footer.tsx, components/ui/Button.tsx, content/company.ts,
+  content/services.ts, lib/contacts.ts, lib/limits.ts.
+
+  Правило файла: НИЧЕГО не улучшено. Значения, отступы, тексты и цвета
+  перенесены как есть. Замеченные проблемы вынесены в ответ, а не сюда.
+
+  Ноль внешних запросов, ноль JS.
+-->
+
+<style>
+/* ==========================================================================
+   ШРИФТЫ — единственное осознанное отступление, вынужденное «ноль сети».
+
+   В проекте next/font/google (app/layout.tsx:6) объявляет три переменные,
+   подставляя self-hosted веб-шрифты:
+       --font-heading     = Playfair Display  (serif, 400/500, latin+cyrillic)
+       --font-body        = Inter             (sans,  400/500/600)
+       --font-mono-face   = JetBrains Mono    (mono,  400/500)
+
+   Здесь Next нет, и без этих переменных var(--font-heading) сделал бы всё
+   объявление font-family невалидным — файл перестал бы быть репликой.
+   Поэтому переменные объявлены явно, системными заменами. Блок токенов ниже
+   при этом остаётся байт-в-байт как в app/globals.css.
+
+   Замены подобраны по классу гарнитуры, а не «что-нибудь похожее»:
+       Playfair Display -> Georgia            (переходная антиква с контрастом
+                                               штриха, есть в Windows/macOS)
+       Inter            -> Segoe UI           (нейтральный гротеск, системный
+                                               в Windows; на macOS ниже по
+                                               цепочке подхватится -apple-system)
+       JetBrains Mono   -> Consolas           (моноширинный, системный Windows;
+                                               на macOS — SFMono-Regular ниже)
+
+   Метрики у замен другие: Georgia шире и ниже по контрасту, чем Playfair,
+   Segoe UI чуть уже Inter. Длины строк и переносы поэтому НЕ совпадут с
+   боевым сайтом до пикселя. Цвета, отступы, сетки и размеры — совпадут.
+   ========================================================================== */
+:root {
+  --font-heading:    Georgia;
+  --font-body:       'Segoe UI';
+  --font-mono-face:  Consolas;
+}
+
+/* ==========================================================================
+   Дизайн-токены. Перекраска сайта = правка ТОЛЬКО этого блока.
+   ПЕРЕНЕСЕНО ИЗ app/globals.css БЕЗ ЕДИНОГО ИЗМЕНЕНИЯ.
+   ========================================================================== */
+:root {
+  /* Палитра.
+     Границы намеренно НЕЙТРАЛЬНО-ХОЛОДНЫЕ, а не золото с низкой альфой:
+     золото остаётся акцентом, а не фоновой подмешкой, и контуры панелей
+     читаются чётко. */
+  --color-bg:              #0e0f12;
+  --color-bg-elevated:     #16181d;
+  --color-bg-card:         #16181d;
+  --color-bg-input:        #1c1f26;
+  --color-bg-input-focus:  #20242c;
+  --color-border:          #2a2e37;
+  --color-border-strong:   #39404c;
+  --color-text:            #f5f3ef;
+  --color-text-body:       #d5d3ce;
+  --color-text-muted:      #9a9da6;
+  --color-text-faint:      #7f838d;
+  --color-accent:          #c9a227;
+  --color-accent-hover:    #e3c766;
+  --color-accent-dim:      rgba(201, 162, 39, 0.28);
+  --color-accent-soft:     rgba(201, 162, 39, 0.12);
+  --color-accent-faint:    rgba(201, 162, 39, 0.09);
+  --color-accent-contrast: #0e0f12;
+  --color-error:           #e08276;
+  --color-success:         #c9a227;
+
+  /* Типографика */
+  --font-serif: var(--font-heading), Georgia, 'Times New Roman', serif;
+  --font-sans:  var(--font-body), -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono:  var(--font-mono-face), 'SFMono-Regular', Consolas, monospace;
+
+  /* Размеры */
+  --container-max:  1200px;
+  --radius:         2px;
+  --radius-lg:      2px;
+  --section-gap:    clamp(4rem, 9vw, 7.5rem);
+  --header-h:       76px;
+
+  /* Анимации */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-ui:       cubic-bezier(0.22, 0.61, 0.36, 1);
+  --t:             200ms var(--ease-ui);
+  --duration-reveal: 0.8s;
+}
+
+@media (max-width: 640px) {
+  :root { --header-h: 64px; }
+}
+
+/* ==========================================================================
+   Сброс
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 1rem); -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+img, svg { max-width: 100%; }
+button, input, textarea { font: inherit; color: inherit; }
+::selection { background: var(--color-accent); color: var(--color-accent-contrast); }
+
+/* Глобальный видимый фокус для клавиатуры — на всех интерактивных элементах. */
+:focus-visible {
+  outline: 2px solid var(--color-accent-hover);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ==========================================================================
+   Типографика
+   ========================================================================== */
+h1, h2, h3 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+h1 {
+  font-size: clamp(2.15rem, 5.6vw, 3.9rem);
+  line-height: 1.08;
+}
+
+h2 { font-size: clamp(1.75rem, 4.2vw, 2.75rem); }
+h3 { font-size: 1.2rem; }
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color var(--t);
+}
+
+a:hover { color: var(--color-accent-hover); }
+
+/* ==========================================================================
+   Утилиты
+   ========================================================================== */
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 5vw, 4rem);
+}
+
+.section { padding-block: var(--section-gap); }
+
+/* Надзаголовок: моно-капс + градиентная волосяная линейка вправо. */
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 1.375rem;
+}
+
+.kicker::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-accent-dim), transparent);
+}
+
+.sec-head { margin-bottom: clamp(2.25rem, 5vw, 3.75rem); }
+.sec-head h2 { max-width: 18ch; }
+.sec-head > p {
+  color: var(--color-text-muted);
+  max-width: 52ch;
+  margin-top: 0.875rem;
+}
+
+.mono { font-family: var(--font-mono); letter-spacing: 0.01em; }
+
+/* Угловые засечки — общий приём для панелей вместо свечения по контуру. */
+.notched { position: relative; }
+.notched::before,
+.notched::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+}
+.notched::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid var(--color-accent);
+  border-left: 1px solid var(--color-accent);
+}
+.notched::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1px solid var(--color-accent);
+  border-right: 1px solid var(--color-accent);
+}
+
+/* Scroll-reveal: в проекте предстартовое состояние навешивает ТОЛЬКО JS
+   (класс .reveal-ready). JS здесь нет, значит контент видим — ровно то же
+   поведение, что на боевом сайте при сбое observer'а. Атрибуты data-reveal
+   в разметке сохранены, чтобы структура совпадала. */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Header — sticky, blur backdrop
+   ========================================================================== */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  /* СЫРОЕ ЗНАЧЕНИЕ вне блока токенов — пробел №6 MITRAGOST-KB, стр. 360.
+     Перенесено как есть. */
+  background: rgba(14, 15, 18, 0.92);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  border-bottom: 1px solid var(--color-border);
+  transition: background 0.3s;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 5vw, 4rem);
+}
+
+.header-logo {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-text);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  position: relative;
+  padding-bottom: 4px;
+  transition: color var(--t);
+}
+
+/* Золотая волосяная подводка под логотипом — тихая метка бренда. */
+.header-logo::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--color-accent);
+  transform: scaleX(1);
+  transform-origin: left;
+  transition: background var(--t);
+}
+
+.header-logo:hover { color: var(--color-accent-hover); }
+.header-logo:hover::after { background: var(--color-accent-hover); }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.875rem, 2vw, 1.5rem);
+}
+
+.header-phone {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition: color var(--t);
+  white-space: nowrap;
+}
+
+.header-phone:hover { color: var(--color-accent-hover); }
+.header-phone-icon { display: none; }
+
+.header-tg {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text);
+  border: 1px solid var(--color-accent-dim);
+  border-radius: var(--radius);
+  padding: 0.6rem 1.15rem;
+  text-decoration: none;
+  transition: border-color var(--t), color var(--t);
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.header-tg:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-hover);
+}
+
+@media (max-width: 560px) {
+  .header-logo { font-size: 0.8125rem; max-width: 11rem; }
+  /* Номер сворачивается в иконку — ссылка tel: остаётся живой. */
+  .header-phone-num { display: none; }
+  .header-phone-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+    color: var(--color-accent);
+  }
+  /* Тач-таргет не меньше 44×44 при иконке 20px. */
+  .header-phone {
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin-right: -0.75rem;
+  }
+}
+
+/* ==========================================================================
+   Hero — две колонки: слева обещание, справа квалификатор.
+   Квалификатор виден без скролла: это ключевой элемент первого экрана.
+   ========================================================================== */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding-top: calc(var(--header-h) + clamp(2.5rem, 6vw, 5.25rem));
+  padding-bottom: clamp(3.5rem, 8vw, 6.875rem);
+}
+
+/* Текстура: вертикальные волосяные линии под радиальной маской. */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-accent-soft) 0 1px,
+    transparent 1px 120px
+  );
+  /* СЫРЫЕ ЗНАЧЕНИЯ #000 вне блока токенов — пробел №6 MITRAGOST-KB,
+     стр. 489–490. Перенесены как есть. */
+  -webkit-mask-image: radial-gradient(120% 70% at 20% 0%, #000 0%, transparent 72%);
+          mask-image: radial-gradient(120% 70% at 20% 0%, #000 0%, transparent 72%);
+  opacity: 0.55;
+}
+
+.hero-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2.5rem, 5vw, 4rem);
+  align-items: start;
+}
+
+.hero h1 { max-width: 15ch; }
+.hero h1 .accent { color: var(--color-accent); }
+
+/* Слоган: между h1 и пояснением. Serif, чтобы держать линию заголовка,
+   но легче по весу и цвету — не спорит с h1 за первый акцент. */
+.hero-slogan {
+  font-family: var(--font-serif);
+  font-size: clamp(1.125rem, 1.9vw, 1.4375rem);
+  line-height: 1.35;
+  color: var(--color-text-body);
+  max-width: 26ch;
+  margin-top: 1.75rem;
+}
+
+.hero-slogan::before {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 1px;
+  background: var(--color-accent);
+  margin-bottom: 1.125rem;
+}
+
+/* Дальше идёт пояснение — интервал задаёт слоган, а не заголовок. */
+.hero-slogan + .hero-subtitle {
+  margin-top: 1.25rem;
+}
+
+.hero-subtitle {
+  font-size: clamp(0.9375rem, 1.4vw, 1.0625rem);
+  line-height: 1.65;
+  color: var(--color-text-muted);
+  max-width: 48ch;
+  margin-top: 1.5rem;
+}
+
+/* ---- Маркеры доверия: число крупным serif + моно-подпись ---------------- */
+.hero-trust {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.hero-trust-item {
+  padding: 1.25rem 1.25rem 0 0;
+  margin-right: 1.25rem;
+}
+
+.hero-trust-item + .hero-trust-item {
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--color-border);
+}
+
+/* Значения теперь словесные («С 2007 года», «Адвокат»), а не короткие числа,
+   поэтому кегль ниже прежнего: иначе третий маркер срывается на вторую
+   строку и разделители теряют смысл. */
+.hero-trust-value {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 2.1vw, 1.625rem);
+  font-weight: 500;
+  color: var(--color-text);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.hero-trust-label {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 640px) {
+  .hero-trust-item {
+    flex: 1 1 100%;
+    padding-right: 0;
+    margin-right: 0;
+  }
+  .hero-trust-item + .hero-trust-item {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px solid var(--color-border);
+    margin-top: 1rem;
+    padding-top: 1rem;
+  }
+}
+
+@media (min-width: 1000px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(400px, 0.85fr);
+    gap: clamp(3rem, 5vw, 5rem);
+    align-items: center;
+  }
+}
+
+/* ---- Urgency badge (над кнопкой формы) --------------------------------- */
+.urgency-badge {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: 0.875rem;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   Qualifier — панель с угловыми засечками (без вращающегося свечения)
+   ========================================================================== */
+.qualifier-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.qualifier {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.qualifier h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+}
+
+.qualifier-hint {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  margin-top: 0.625rem;
+  line-height: 1.55;
+}
+
+/* Моно-метки полей: заодно снимают antipattern «label только в placeholder». */
+.qualifier-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin: 1.75rem 0 0.75rem;
+}
+
+.qualifier-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.qualifier-chip {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.875rem;
+  font-family: var(--font-sans);
+  font-size: 0.84375rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: border-color var(--t), color var(--t), background var(--t);
+  line-height: 1.3;
+}
+
+.qualifier-chip:hover {
+  border-color: var(--color-accent-dim);
+  color: var(--color-text);
+}
+
+.qualifier textarea,
+.qualifier input[type="tel"] {
+  width: 100%;
+  background: var(--color-bg-input);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  padding: 0.875rem 1rem;
+  transition: border-color var(--t), background var(--t);
+}
+
+/* СЫРОЕ ЗНАЧЕНИЕ #898d97 вне блока токенов — пробел №6 MITRAGOST-KB,
+   стр. 724. Перенесено как есть. */
+.qualifier textarea::placeholder,
+.qualifier input[type="tel"]::placeholder { color: #898d97; }
+
+.qualifier textarea:hover,
+.qualifier input[type="tel"]:hover { border-color: var(--color-border-strong); }
+
+/* Кольцо фокуса — общее (см. :focus-visible вверху файла), border-color/фон
+   здесь только дополняют его, а не заменяют. */
+.qualifier textarea:focus,
+.qualifier input[type="tel"]:focus {
+  border-color: var(--color-accent);
+  background: var(--color-bg-input-focus);
+}
+
+.qualifier textarea {
+  min-height: 118px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.qualifier-actions { margin-top: 1.75rem; }
+
+.qualifier-status {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+
+.qualifier-status.error { color: var(--color-error); }
+.qualifier-status.success { color: var(--color-success); }
+
+/* Honeypot */
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Button
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 1rem 1.75rem;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background var(--t), color var(--t), border-color var(--t), transform var(--t);
+  text-decoration: none;
+  line-height: 1;
+}
+
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.btn-primary {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  border-color: var(--color-accent);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+/* Кнопка, сделанная ссылкой. Глобальное `a:hover` (специфичность выше, чем у
+   `.btn-primary`) перекрашивало текст в акцент — на золотом фоне он исчезал.
+   Возвращаем контрастный цвет явно; селектор с тегом бьёт `a:hover`. */
+a.btn-primary,
+a.btn-primary:hover { color: var(--color-accent-contrast); }
+
+/* ==========================================================================
+   Главная — направления работы
+   ========================================================================== */
+.services {
+  background: var(--color-bg-elevated);
+  border-block: 1px solid var(--color-border);
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1rem, 2vw, 1.25rem);
+}
+
+@media (min-width: 700px) {
+  .services-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1060px) {
+  .services-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Карточка без заливки: волосяной контур и угловые засечки. Заливка и
+   золотая грань приходят только на наведении — покой по умолчанию. */
+.service-card {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.5rem, 2.6vw, 2rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--t), border-color var(--t), transform var(--t);
+}
+
+.service-card:hover {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-strong);
+  transform: translateY(-2px);
+}
+
+.service-tag {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+  transition: color var(--t);
+}
+
+.service-card:hover .service-tag { color: var(--color-accent); }
+
+.service-title {
+  margin-top: 1.125rem;
+  font-size: clamp(1.15rem, 1.9vw, 1.4rem);
+  line-height: 1.2;
+}
+
+.service-desc {
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+/* Прижимаем действие к низу, чтобы у карточек разной длины строка совпадала. */
+.service-action {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 1.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-accent);
+}
+
+.service-action span { transition: transform var(--t); }
+.service-card:hover .service-action span { transform: translateX(4px); }
+
+/* ==========================================================================
+   Footer — три колонки
+   ========================================================================== */
+.footer {
+  border-top: 1px solid var(--color-border);
+  padding-block: clamp(2.75rem, 5vw, 4rem);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.75rem;
+}
+
+@media (min-width: 768px) {
+  .footer-grid { grid-template-columns: 1.4fr 1fr 1fr; }
+}
+
+.footer-col {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+.footer-brand {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--color-text);
+  line-height: 1.25;
+}
+
+.footer-col a {
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition: color var(--t);
+}
+
+.footer-col a:hover { color: var(--color-accent-hover); }
+
+.footer-col a.mono {
+  font-family: var(--font-mono);
+  font-size: 0.84375rem;
+  color: var(--color-text);
+}
+
+.footer-note {
+  margin-top: 2.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.75rem;
+  color: var(--color-text-faint);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.125rem;
+}
+
+/* Тэглайн под брендом в футере: раскрывает, чем компания занимается,
+   не конкурируя с названием по весу. */
+.footer-tagline {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  max-width: 22ch;
+}
+
+/* Авторство: тот же вес, что у копирайта, не громче. На широких экранах
+   уходит к правому краю, на узких — переносится в общий поток. */
+.footer-author {
+  color: var(--color-text-faint);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color var(--t), border-color var(--t);
+}
+
+.footer-author:hover {
+  color: var(--color-accent-hover);
+  border-bottom-color: var(--color-accent-dim);
+}
+
+@media (min-width: 720px) {
+  .footer-author { margin-left: auto; }
+}
+
+/* ==========================================================================
+   Мобильные экраны: палец и читаемость.
+
+   Правки проверены CDP-эмуляцией устройства (Emulation.setDeviceMetricsOverride
+   + touch + мобильный UA) на 375, 390 и 414 px. Простой ресайз окна headless
+   этого не показывает: он отдаёт desktop-раскладку.
+   ========================================================================== */
+@media (max-width: 640px) {
+  /* Поля ввода ровно 16px. Меньше — iOS Safari при фокусе зумит страницу
+     целиком, и вёрстка уезжает вбок ровно в тот момент, когда человек начал
+     описывать ситуацию. Ради этого правила размер и задан в абсолютных
+     единицах, а не долей от базового. */
+  .qualifier textarea,
+  .qualifier input[type="tel"] {
+    font-size: 16px;
+  }
+
+  /* Тач-цели: минимум 44 px по высоте — иначе по ссылке промахиваются.
+     Инлайновым ссылкам min-height работает только вместе с inline-flex. */
+  .header-tg,
+  .footer-col a,
+  .footer-author {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .qualifier-chip {
+    min-height: 44px;
+    padding-block: 0.625rem;
+  }
+
+  /* Микро-подписи моно-капсом. На десктопе 10–11 px читаются, на телефоне
+     с его плотностью пикселей и расстоянием до глаза — уже нет. */
+  .service-tag,
+  .kicker,
+  .qualifier-label,
+  .hero-trust-label,
+  .urgency-badge {
+    font-size: 0.75rem;
+  }
+}
+
+/* Логотип в шапке — отдельный случай: min-height оторвал бы золотую подводку
+   от текста (она позиционируется по нижней границе элемента). Поэтому зона
+   нажатия расширяется прозрачным псевдоэлементом, а сама надпись не меняется
+   ни на пиксель. */
+@media (max-width: 640px) {
+  .header-logo::before {
+    content: '';
+    position: absolute;
+    inset: -12px -10px;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Шапка. Источник: components/Header.tsx ===== -->
+<header class="site-header">
+  <div class="header-inner">
+    <a href="/" class="header-logo">Митрагост</a>
+    <div class="header-actions">
+      <!-- На узких экранах номер сворачивается в иконку трубки, но остаётся
+           кликабельным: звонок — основной канал для горячего кризиса. -->
+      <a href="tel:+79299922884" class="header-phone" aria-label="Позвонить +7 929 992-28-84">
+        <svg class="header-phone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6.5 3h3l1.5 4-2 1.5a12 12 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3z" />
+        </svg>
+        <span class="header-phone-num">+7 929 992-28-84</span>
+      </a>
+      <a href="https://t.me/mitragost_bot" class="header-tg" target="_blank" rel="noopener noreferrer">Telegram</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== Герой. Источник: components/HomeHero.tsx + components/Qualifier.tsx ===== -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div data-reveal>
+        <h1>Антикризисная юридическая защита бизнеса</h1>
+        <!-- Слоган — второй типографический уровень между h1 и пояснением:
+             serif, крупнее подзаголовка, отбит золотой чертой. -->
+        <p class="hero-slogan">Защита, когда всё против вас</p>
+        <p class="hero-subtitle">
+          Работаем с ситуациями, где счёт идёт на дни: блокировки счетов, субсидиарная
+          ответственность, налоговые споры, защита личных активов.
+        </p>
+
+        <div class="hero-trust">
+          <div class="hero-trust-item">
+            <span class="hero-trust-value">С 2007 года</span>
+            <span class="hero-trust-label">ведём практику</span>
+          </div>
+          <div class="hero-trust-item">
+            <span class="hero-trust-value">Адвокат</span>
+            <span class="hero-trust-label">в кризисных делах</span>
+          </div>
+          <div class="hero-trust-item">
+            <span class="hero-trust-value">Москва</span>
+            <span class="hero-trust-label">и МО</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Форма заявки. Класс .notched — здесь он и стоит в боевом коде
+           (Qualifier.tsx:157), а не на карточке направления. -->
+      <div class="qualifier-wrap" id="qualifier" data-reveal data-reveal-delay="3">
+        <form class="qualifier notched">
+          <h2>Опишите ситуацию</h2>
+          <p class="qualifier-hint">Опишите, что происходит. Если не знаете, к какому направлению это относится, — просто расскажите своими словами.</p>
+
+          <!-- Чипы — подсказка под конкретную боль. Без JS не подставляют
+               текст в поле; форма остаётся полностью заполняемой руками. -->
+          <span class="qualifier-label" id="chips-label">С чего начать</span>
+          <div class="qualifier-chips" role="group" aria-labelledby="chips-label">
+            <button type="button" class="qualifier-chip">Заблокировали счёт</button>
+            <button type="button" class="qualifier-chip">Привлекают лично</button>
+            <button type="button" class="qualifier-chip">Налоговая проверка</button>
+            <button type="button" class="qualifier-chip">Иск к компании</button>
+          </div>
+
+          <label class="qualifier-label" for="q-message">Ситуация</label>
+          <!-- ym-disable-keys — Вебвизор Метрики не пишет то, что здесь набирают.
+               В поле попадают персональные данные и обстоятельства дела. -->
+          <textarea class="ym-disable-keys" id="q-message" name="message" required
+                    minlength="10" maxlength="2000"
+                    placeholder="Например: пришло требование из налоговой на 6 млн, счёт заблокирован…"></textarea>
+
+          <label class="qualifier-label" for="q-phone">Телефон</label>
+          <!-- Подсказка короткая намеренно: на телефоне поле набрано 16-м кеглем
+               (меньше — iOS зумит страницу при фокусе), и «Телефон для связи
+               (необязательно)» обрезалось на полуслове. -->
+          <input class="ym-disable-keys" id="q-phone" name="phone" type="tel"
+                 maxlength="32" placeholder="Телефон (необязательно)">
+
+          <div class="hp-field" aria-hidden="true">
+            <label>Website
+              <input name="website" type="text" tabindex="-1" autocomplete="off">
+            </label>
+          </div>
+
+          <div class="qualifier-actions">
+            <span class="urgency-badge">Реагируем в течение 30 минут</span>
+            <button class="btn btn-primary" type="submit" style="width: 100%">Получить оценку ситуации</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Направления. Источник: components/Services.tsx + content/services.ts ===== -->
+  <section class="section services" id="napravleniya">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <span class="kicker">Направления</span>
+        <h2>С чем к нам приходят</h2>
+        <p>
+          Если вашей ситуации в списке нет — опишите её в форме. Разберём и скажем, беремся ли.
+        </p>
+      </div>
+
+      <div class="services-grid">
+        <!-- Одна карточка из шести. Класса .notched на ней НЕТ — так же, как в
+             Services.tsx:29. Добавлять его сюда значило бы поменять текущий вид. -->
+        <a href="/subsidiarnaya-otvetstvennost" class="service-card" data-reveal data-reveal-delay="1">
+          <span class="service-tag">Под ударом — личное имущество</span>
+          <h3 class="service-title">Субсидиарная ответственность</h3>
+          <p class="service-desc">Долги компании пытаются взыскать с директора или собственника лично.</p>
+          <span class="service-action">
+            Подробно о направлении
+            <span aria-hidden="true">→</span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== Футер. Источник: components/Footer.tsx ===== -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-brand">Митрагост</div>
+        <p class="footer-tagline">Юридическая антикризисная служба</p>
+      </div>
+
+      <div class="footer-col">
+        <a class="mono" href="tel:+79299922884">+7 929 992-28-84</a>
+        <a class="mono" href="https://t.me/mitragost_bot" target="_blank" rel="noopener noreferrer">Telegram</a>
+      </div>
+
+      <div class="footer-col">
+        <a href="#qualifier">Оценить ситуацию</a>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <!-- В боевом коде год считается через new Date().getFullYear().
+           Здесь JS нет, поэтому зафиксирован год сборки файла. -->
+      <span>&copy; 2026</span>
+      <span>Информация на сайте не является публичной офертой</span>
+      <a class="footer-author" href="https://studiya-forma.ru/" target="_blank" rel="noopener noreferrer">Разработано в Студии FORMA</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
