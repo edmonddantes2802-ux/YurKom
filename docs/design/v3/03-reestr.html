@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Демо 03 · Реестр - Митрагост</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   03 РЕЕСТР
+   Светлый холодный без засечек: страница читается как реестр.
+   Табличная типографика, табличные цифры, волосяные строки,
+   узкая колонка подписей слева. Ни одной карточки, ни одной тени,
+   ровно одна кнопка на всю страницу.
+   ============================================================ */
+:root{
+  --bg:#e9eaea;
+  --surface:#f4f5f5;
+  --ink:#131516;
+  --body:#3c4245;
+  --muted:#666d71;
+  --faint:#8b9295;
+  --line:#c9cccd;
+  --line-2:#a9aeb0;
+  --accent:#2f5d7c;
+  --dark:#131516;
+  --max:1240px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:"Golos Text",system-ui,sans-serif;
+  font-size:15px;line-height:1.55;
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--ink);color:var(--bg)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 clamp(18px,4vw,44px)}
+.lbl{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:500}
+
+/* ---------- служебная полоса ---------- */
+.utility{border-bottom:1px solid var(--line);background:var(--surface)}
+.utility-in{display:flex;align-items:center;justify-content:space-between;gap:20px;height:46px}
+.brand{display:flex;align-items:baseline;gap:12px}
+.brand b{font-size:15px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.brand span{font-size:11px;color:var(--muted);letter-spacing:.02em}
+.utility-links{display:flex;gap:22px;align-items:center}
+.utility-links a{font-size:13px;color:var(--body)}
+.utility-links a:hover{color:var(--accent)}
+.utility-links .sep{width:1px;height:14px;background:var(--line)}
+
+/* ---------- герой ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);gap:clamp(26px,4vw,60px);padding:clamp(26px,3.6vw,44px) 0 clamp(22px,3vw,34px);align-items:start}
+h1{
+  font-size:clamp(2.1rem,4.6vw,3.9rem);line-height:1.02;font-weight:600;letter-spacing:-.032em;max-width:19ch;
+}
+.h1-sub{margin-top:16px;font-size:clamp(1rem,1.3vw,1.12rem);line-height:1.5;color:var(--body);max-width:52ch}
+.hero-actions{display:flex;align-items:center;gap:22px;margin-top:24px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;background:var(--dark);color:#f2f3f3;
+  font-size:13px;font-weight:500;letter-spacing:.02em;padding:13px 20px;border-radius:2px;
+  transition:background .2s;
+}
+.btn:hover{background:#000}
+.btn .ar{transition:transform .25s}
+.btn:hover .ar{transform:translateX(3px)}
+.tel{font-size:15px;font-weight:500;border-bottom:1px solid var(--line-2);padding-bottom:2px}
+.tel:hover{border-bottom-color:var(--accent);color:var(--accent)}
+
+/* карточка дела: реестр реквизитов */
+.registry{background:var(--surface);border:1px solid var(--line);border-radius:2px}
+.registry dl{display:grid}
+.registry div{display:grid;grid-template-columns:1fr auto;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line)}
+.registry div:last-child{border-bottom:0}
+.registry dt{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);align-self:center}
+.registry dd{font-size:14px;font-weight:500;text-align:right}
+.registry .note{padding:11px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.45}
+
+/* ---------- полоса доверия ---------- */
+.facts{border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);display:grid;grid-template-columns:repeat(3,1fr)}
+.fact{padding:14px 20px 14px 0;display:grid;gap:3px}
+.fact + .fact{border-left:1px solid var(--line);padding-left:20px}
+.fact b{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.fact span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- секции ---------- */
+section{padding:clamp(30px,4vw,50px) 0}
+/* Секции: подпись стоит над заголовком и выровнена по левому краю таблицы.
+   Широкая колонка подписей слева здесь не работает: заголовок уезжал бы
+   вправо от номеров и названий в таблице, и страница выглядела бы сбитой */
+.band-head{padding-bottom:14px;border-bottom:1px solid var(--line-2)}
+.band-head .lbl{display:block;margin-bottom:8px}
+h2{font-size:clamp(1.3rem,2.2vw,1.85rem);font-weight:600;letter-spacing:-.022em;line-height:1.15}
+.band-head p{font-size:13px;color:var(--muted);max-width:54ch;margin-top:8px}
+
+/* таблица направлений */
+.table{width:100%;border-collapse:collapse;margin-top:0}
+.table tr{border-bottom:1px solid var(--line)}
+.table tr:hover{background:rgba(19,21,22,.025)}
+.table td{padding:13px 12px 13px 0;vertical-align:top}
+.table td:first-child{width:44px;font-size:12px;color:var(--faint);padding-left:2px}
+.table td:nth-child(2){width:34%;font-size:15px;font-weight:500;letter-spacing:-.01em}
+.table td:nth-child(3){font-size:13px;color:var(--body);line-height:1.5}
+.table td:last-child{width:34px;text-align:right;color:var(--faint);font-size:13px}
+.table tr:hover td:last-child{color:var(--accent)}
+.table tr:hover td:nth-child(2){color:var(--accent)}
+
+/* адвокат */
+.adv{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(20px,3vw,40px);align-items:start}
+.adv-name{font-size:clamp(1.4rem,2.4vw,1.9rem);font-weight:600;letter-spacing:-.025em;line-height:1.1}
+.adv-role{margin-top:8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.adv-text{font-size:14px;line-height:1.6;color:var(--body);max-width:44ch}
+.adv-text + .adv-text{margin-top:10px;color:var(--muted)}
+.adv-top{display:flex;flex-direction:column;gap:4px}
+
+/* порядок */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:0}
+.step{border-right:1px solid var(--line);padding:18px 22px 4px 0}
+.step:last-child{border-right:0;padding-right:0}
+.step:not(:first-child){padding-left:22px}
+.step-n{font-size:11px;letter-spacing:.16em;color:var(--faint);display:block;margin-bottom:10px}
+.step h3{font-size:14px;font-weight:600;margin-bottom:6px}
+.step p{font-size:13px;line-height:1.5;color:var(--muted)}
+
+/* вопросы */
+.qa{margin-top:0;border-top:1px solid var(--line)}
+.qa-item{display:grid;grid-template-columns:180px minmax(0,1fr);gap:clamp(20px,3vw,40px);padding:15px 0;border-bottom:1px solid var(--line);align-items:start}
+.qa-q{font-size:14px;font-weight:600;letter-spacing:-.01em;line-height:1.4}
+.qa-a{font-size:13px;line-height:1.6;color:var(--body);max-width:64ch}
+
+/* заявка */
+.apply{border-top:1px solid var(--line-2);padding:clamp(26px,3.6vw,42px) 0}
+.apply-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.7fr);gap:clamp(20px,3vw,40px)}
+.form-table{display:grid;gap:0}
+.form-row{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0}
+.form-row label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.form-row input{width:100%;background:none;border:0;font-family:"Golos Text",sans-serif;font-size:15px;color:var(--ink);padding:4px 0}
+.form-row input::placeholder{color:var(--faint)}
+.form-row input:focus{outline:0}
+.form-send{margin-top:14px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.fine{font-size:11px;line-height:1.5;color:var(--faint);max-width:40ch}
+
+/* подвал */
+footer{background:var(--dark);color:#e8e9e9;padding:22px 0 26px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:baseline}
+.foot a{font-size:12px;color:#b9bec0}
+.foot a:hover{color:#fff}
+.foot-note{margin-top:12px;font-size:11px;color:#8b9295;max-width:66ch}
+footer .brand b{color:#f2f3f3}
+footer .brand span{color:#8b9295}
+
+@media (max-width:960px){
+  .hero{grid-template-columns:1fr}
+  .band-head,.adv,.qa-item,.apply-grid{grid-template-columns:1fr}
+  .facts{grid-template-columns:1fr}
+  .fact + .fact{border-left:0;border-top:1px solid var(--line);padding-left:0}
+  .steps{grid-template-columns:1fr}
+  .step{border-right:0;border-bottom:1px solid var(--line);padding:14px 0}
+  .step:not(:first-child){padding-left:0}
+  .table td:nth-child(2){width:auto}
+  .table td:nth-child(3){display:none}
+  .utility-links .sep,.utility-links .hide-m{display:none}
+}
+
+/* Служебная полоса на телефоне: подпись службы уходит, телефон остаётся
+   и не рвётся на три строки */
+@media (max-width:640px){
+  .brand span{display:none}
+  .utility-in{height:auto;padding-block:11px}
+  .utility-links a{white-space:nowrap}
+}
+</style>
+</head>
+<body>
+
+<div class="utility">
+  <div class="wrap utility-in">
+    <div class="brand"><b>Митрагост</b><span>юридическая антикризисная служба</span></div>
+    <div class="utility-links">
+      <a class="hide-m" href="#">Направления</a>
+      <a class="hide-m" href="#">Адвокат</a>
+      <span class="sep"></span>
+      <a href="tel:+79299922884">+7 929 992-28-84</a>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <section class="hero" style="padding-bottom:0">
+      <div>
+        <h1>Антикризисная юридическая защита бизнеса</h1>
+        <p class="h1-sub">Работаем с ситуациями, где счёт идёт на дни: блокировки счетов, субсидиарная ответственность, налоговые споры, защита личных активов</p>
+        <div class="hero-actions">
+          <a class="btn" href="#zayavka">Оценить ситуацию <span class="ar">→</span></a>
+          <a class="tel" href="tel:+79299922884">+7 929 992-28-84</a>
+        </div>
+      </div>
+
+      <aside class="registry">
+        <dl>
+          <div><dt>Практика</dt><dd>С 2007 года</dd></div>
+          <div><dt>Статус</dt><dd>Адвокат</dd></div>
+          <div><dt>География</dt><dd>Москва и МО</dd></div>
+          <div><dt>Ответ</dt><dd>До 30 минут</dd></div>
+        </dl>
+        <p class="note">Первичная оценка бесплатна. Стоимость фиксируем до старта работы</p>
+      </aside>
+    </section>
+
+    <div class="facts">
+      <div class="fact"><b>С 2007 года</b><span>ведём практику</span></div>
+      <div class="fact"><b>Адвокат</b><span>в кризисных делах</span></div>
+      <div class="fact"><b>Москва</b><span>и Московская область</span></div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="band-head">
+        <p class="lbl">Направления</p>
+        <div>
+          <h2>С чем приходят</h2>
+          <p style="margin-top:8px">Если вашей ситуации в списке нет, опишите её своими словами. Разберём и скажем, беремся ли</p>
+        </div>
+      </div>
+
+      <table class="table">
+        <tbody>
+          <tr>
+            <td>01</td>
+            <td>Субсидиарная ответственность</td>
+            <td>Долги компании пытаются взыскать с директора или собственника лично</td>
+            <td>→</td>
+          </tr>
+          <tr>
+            <td>02</td>
+            <td>Арест и блокировка счёта</td>
+            <td>Платежи встали, деньги списывают, банк не объясняет причину</td>
+            <td>→</td>
+          </tr>
+          <tr>
+            <td>03</td>
+            <td>Налоговые споры и проверки</td>
+            <td>Выездная проверка, требования, доначисления по итогам акта</td>
+            <td>→</td>
+          </tr>
+          <tr>
+            <td>04</td>
+            <td>Экономическая уголовка</td>
+            <td>Мошенничество, злоупотребление, налоговые и должностные составы</td>
+            <td>→</td>
+          </tr>
+          <tr>
+            <td>05</td>
+            <td>Корпоративные споры</td>
+            <td>Споры участников, защита доли и контроля, оспаривание решений</td>
+            <td>→</td>
+          </tr>
+          <tr>
+            <td>06</td>
+            <td>Абонентское обслуживание</td>
+            <td>Постоянный юрист на бизнесе: договоры, риски, проверки до проблем</td>
+            <td>→</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="band-head">
+        <p class="lbl">Кто ведёт</p>
+        <div><h2>Адвокат, а не менеджер по заявкам</h2></div>
+      </div>
+      <div class="adv" style="padding-top:20px">
+        <div>
+          <p class="adv-name">Иван Спирин</p>
+          <p class="adv-role">Адвокат · Москва и МО · с 2007 года</p>
+        </div>
+        <div>
+          <p class="adv-text">Обращение попадает напрямую к адвокату. Он читает документы, он называет план действий и стоимость. Между вами и решением нет посредника, который «передаст юристу»</p>
+          <p class="adv-text">Стоимость и объём работ фиксируются до начала работы: вы понимаете, за что платите и какой исход реален</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="band-head">
+        <p class="lbl">Порядок</p>
+        <div><h2>Что происходит дальше</h2></div>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="step-n">01</span>
+          <h3>Разбираем ситуацию</h3>
+          <p>Читаем документы, которые вы пришлёте, и определяем, кто и на каком основании действует</p>
+        </div>
+        <div class="step">
+          <span class="step-n">02</span>
+          <h3>Говорим, что делать сегодня</h3>
+          <p>Называем первые действия и горящие сроки, до заключения договора</p>
+        </div>
+        <div class="step">
+          <span class="step-n">03</span>
+          <h3>Фиксируем объём и стоимость</h3>
+          <p>Вы понимаете, за что платите и какой исход реален, до старта работы</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="band-head">
+        <p class="lbl">Вопросы</p>
+        <div><h2>Коротко о главном</h2></div>
+      </div>
+      <div class="qa">
+        <div class="qa-item">
+          <p class="qa-q">Что происходит в первый день?</p>
+          <p class="qa-a">Читаем документы, которые вы пришлёте, и определяем, кто и на каком основании действует. Ещё до заключения договора называем первые действия и говорим, какие сроки горят</p>
+        </div>
+        <div class="qa-item">
+          <p class="qa-q">Сколько стоит разбор ситуации?</p>
+          <p class="qa-a">Первичная оценка бесплатна. Стоимость работы называем после того, как увидели документы, и фиксируем её до старта</p>
+        </div>
+        <div class="qa-item">
+          <p class="qa-q">Вы гарантируете результат?</p>
+          <p class="qa-a">Нет. Адвокат не вправе гарантировать исход дела. Мы говорим, какие риски реальны, что можно оспорить и сколько времени это займёт</p>
+        </div>
+        <div class="qa-item">
+          <p class="qa-q">С какими ситуациями вы не работаете?</p>
+          <p class="qa-a">Бытовые споры на небольшие суммы, типовые массовые дела без экономической значимости и любые дела, где от нас требуют гарантии результата</p>
+        </div>
+        <div class="qa-item">
+          <p class="qa-q">Что вы делаете с моими данными?</p>
+          <p class="qa-a">Используем их, чтобы ответить по существу: заявка уходит в закрытую рабочую группу, счётчик аналитики не загружается без согласия</p>
+        </div>
+        <div class="qa-item">
+          <p class="qa-q">Работаете с другими регионами?</p>
+          <p class="qa-a">Постоянно работаем с Москвой и Московской областью. Часть дел можно вести дистанционно, часть требует присутствия</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="apply" id="zayavka">
+    <div class="wrap">
+      <div class="apply-grid">
+        <div>
+          <h2 style="margin-bottom:14px">Опишите ситуацию</h2>
+          <form class="form-table" onsubmit="return false">
+            <div class="form-row">
+              <label for="s3">Ситуация</label>
+              <input id="s3" type="text" placeholder="Пришло требование на 6 млн, счёт заблокирован">
+            </div>
+            <div class="form-row">
+              <label for="p3">Телефон</label>
+              <input id="p3" type="tel" placeholder="+7 999 000-00-00">
+            </div>
+          </form>
+          <div class="form-send">
+            <button class="btn" type="submit">Отправить <span class="ar">→</span></button>
+            <p class="fine">Отвечаем в течение 30 минут в рабочее время. Отправляя заявку, вы соглашаетесь с политикой обработки персональных данных</p>
+          </div>
+        </div>
+        <div>
+          <p class="lbl" style="margin-bottom:10px">Если удобнее голосом</p>
+          <a class="tel" href="tel:+79299922884">+7 929 992-28-84</a>
+          <p style="margin-top:14px"><a class="tel" href="https://t.me/mitragost_bot">Написать в Telegram</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="brand"><b>Митрагост</b><span>2026</span></div>
+      <div class="utility-links">
+        <a href="#">Обработка персональных данных</a>
+        <a href="#">info.n1@yandex.ru</a>
+      </div>
+    </div>
+    <p class="foot-note">Информация на сайте не является публичной офертой. Результат по каждому делу зависит от его обстоятельств</p>
+  </div>
+</footer>
+
+</body>
+</html>

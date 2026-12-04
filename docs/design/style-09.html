@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Митрагост — антикризисная юридическая защита бизнеса</title>
+<!--
+  09 — ТРИАЖ. Файл риска.
+
+  ЧЕМ РИСКУЮ, тремя пунктами:
+  1. Первый экран без обещания. Ни слогана, ни подзаголовка, ни объяснения —
+     только имя службы мелкой строкой, вопрос и шесть крупных целей. Всё
+     маркетинговое уехало под сгиб. Ставка: человек уже знает свою беду и ему
+     нужно не убеждение, а сортировка. Если ставка неверна — посетитель,
+     пришедший из холодного контекста, не поймёт, куда попал, и это будет
+     худший из четырёх макетов, а не лучший.
+  2. Липкая полоса звонка внизу. Съедает высоту экрана, на части устройств
+     упирается в системную полосу (лечится env(safe-area-inset-bottom), но не
+     на всех оболочках), и для сайта юруслуг читается назойливее, чем для
+     приложения.
+  3. Заголовок h1 сознательно ослаблен до строки идентификации. Прошлый разбор
+     прямо называл это ошибкой. Здесь это сделано намеренно и является
+     предметом проверки, а не недосмотром.
+
+  Правило палитры: на янтаре и на алом текст только ночной. Светлый текст на
+  янтаре даёт 1.62:1, на алом 2.93:1 — в макете таких пар нет.
+-->
+<style>
+/* ==========================================================================
+   ТОКЕНЫ
+   ========================================================================== */
+:root{
+  --night:#14161A;   /* экран триажа, текст на янтаре и алом */
+  --paper:#F3F1EC;   /* нижняя половина страницы и текст на ночном */
+  --amber:#FFB000;   /* выбранная цель */
+  --alarm:#FF4D2E;   /* полоса звонка */
+  --dim:#9AA0A6;     /* вторичный текст на ночном */
+  --mute:#55595E;    /* вторичный текст на светлом */
+
+  --f:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --f-num:ui-monospace,'Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
+
+  --wrap:72rem;
+  --gutter:clamp(1rem,4vw,2.5rem);
+  --step:clamp(2.5rem,6vw,4rem);
+  --bar:4.25rem;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);color:var(--night);
+  font-family:var(--f);font-size:1rem;line-height:1.55;
+  overflow-wrap:break-word;
+  padding-bottom:calc(var(--bar) + env(safe-area-inset-bottom,0px));
+}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--alarm);outline-offset:3px}
+
+.wrap{width:100%;max-width:var(--wrap);margin-inline:auto;padding-inline:var(--gutter)}
+h1,h2,h3{font-family:var(--f);font-weight:600;line-height:1.15;letter-spacing:-.02em}
+h1{font-size:1.02rem;font-weight:600;letter-spacing:-.005em;line-height:1.35}
+h2{font-size:clamp(1.35rem,4vw,2rem)}
+h3{font-size:clamp(1.15rem,4.4vw,1.6rem);letter-spacing:-.025em}
+p{max-width:64ch}
+
+/* ==========================================================================
+   ЭКРАН ТРИАЖА. Первый экран целиком: имя, вопрос, шесть целей. Больше
+   ничего. Переключение на радиокнопках — работает без JS.
+   ========================================================================== */
+.triage{
+  background:var(--night);color:var(--paper);
+  min-height:100vh;min-height:100svh;
+  display:flex;flex-direction:column;justify-content:center;
+  padding-block:clamp(1.25rem,4vw,2.5rem);
+}
+@media (min-width:64rem){
+  .triage{min-height:0;justify-content:flex-start;padding-block:clamp(2rem,5vw,3.5rem)}
+}
+.triage :focus-visible{outline-color:var(--amber)}
+.ident{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .75rem;
+  padding-bottom:clamp(1.5rem,4vw,2.5rem)}
+.ident b{font-weight:700;font-size:1.1rem;letter-spacing:-.02em}
+.ident h1{color:var(--dim)}
+.ask{margin-bottom:clamp(.9rem,2.5vw,1.4rem)}
+.ask p{color:var(--dim);margin-top:.4rem;font-size:.95rem;max-width:52ch}
+
+.targets>input{position:absolute;opacity:0;pointer-events:none}
+.t{
+  display:flex;align-items:center;gap:1rem;cursor:pointer;
+  padding:clamp(.85rem,3vw,1.15rem) clamp(.85rem,3vw,1.1rem);
+  border:1px solid var(--dim);border-bottom:0;
+  font-size:clamp(1.05rem,4.2vw,1.4rem);font-weight:600;letter-spacing:-.02em;
+}
+.t:last-of-type{border-bottom:1px solid var(--dim)}
+.t:hover{background:var(--mute)}
+.t .arrow{margin-inline-start:auto;flex:0 0 auto;color:var(--dim);font-weight:400}
+
+.tp{display:none;border:1px solid var(--amber);border-top:0;
+  background:var(--night);padding:clamp(1rem,3vw,1.4rem)}
+.tp-grid{display:grid;gap:.6rem}
+@media (min-width:48rem){.tp-grid{grid-template-columns:minmax(0,26ch) minmax(0,1fr);gap:2rem;align-items:start}}
+.tp .hit{color:var(--amber);font-weight:600;font-size:.95rem}
+.tp p{color:var(--paper);max-width:56ch}
+.tp-go{display:inline-block;margin-top:.85rem;font-weight:600;font-size:.98rem;
+  text-decoration:none;color:var(--night);background:var(--amber);padding:.6rem .9rem}
+.tp-go:hover{background:var(--paper)}
+
+#t1:checked~.targets-list [for="t1"],#t2:checked~.targets-list [for="t2"],
+#t3:checked~.targets-list [for="t3"],#t4:checked~.targets-list [for="t4"],
+#t5:checked~.targets-list [for="t5"],#t6:checked~.targets-list [for="t6"]{
+  background:var(--amber);color:var(--night);border-color:var(--amber)}
+#t1:checked~.targets-list [for="t1"] .arrow,#t2:checked~.targets-list [for="t2"] .arrow,
+#t3:checked~.targets-list [for="t3"] .arrow,#t4:checked~.targets-list [for="t4"] .arrow,
+#t5:checked~.targets-list [for="t5"] .arrow,#t6:checked~.targets-list [for="t6"] .arrow{color:var(--night)}
+#t1:focus-visible~.targets-list [for="t1"],#t2:focus-visible~.targets-list [for="t2"],
+#t3:focus-visible~.targets-list [for="t3"],#t4:focus-visible~.targets-list [for="t4"],
+#t5:focus-visible~.targets-list [for="t5"],#t6:focus-visible~.targets-list [for="t6"]{
+  outline:3px solid var(--amber);outline-offset:-4px}
+#t1:checked~.targets-list #tp1,#t2:checked~.targets-list #tp2,#t3:checked~.targets-list #tp3,
+#t4:checked~.targets-list #tp4,#t5:checked~.targets-list #tp5,#t6:checked~.targets-list #tp6{display:block}
+
+/* ==========================================================================
+   НИЖЕ СГИБА: всё, что убрано с первого экрана
+   ========================================================================== */
+.below{padding-block:var(--step)}
+.pitch{max-width:52ch}
+.pitch .slogan{font-size:clamp(1.3rem,3.6vw,1.9rem);font-weight:600;letter-spacing:-.025em;
+  line-height:1.2}
+.pitch p{color:var(--mute);margin-top:.7rem}
+
+.sec{padding-block:var(--step);border-top:1px solid var(--mute)}
+.sec>.wrap>h2{margin-bottom:clamp(1rem,2.5vw,1.5rem)}
+
+.form-grid{display:grid;gap:1.5rem}
+@media (min-width:56rem){.form-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:2.5rem;align-items:start}}
+.form-grid>div p{color:var(--mute)}
+.lab{display:block;font-weight:600;font-size:.88rem;margin:1.1rem 0 .35rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{font-size:.92rem;text-decoration:none;padding:.45rem .7rem;
+  border:1px solid var(--mute);color:var(--night)}
+.chip:hover{background:var(--night);color:var(--paper)}
+.chip[aria-current="true"]{background:var(--amber);border-color:var(--amber);color:var(--night)}
+.fld{width:100%;font-family:var(--f);font-size:1rem;color:var(--night);
+  background:var(--paper);border:1px solid var(--night);border-radius:0;padding:.75rem .8rem}
+textarea.fld{min-height:8.5rem;resize:vertical;line-height:1.5}
+.fld::placeholder{color:var(--mute);opacity:1}
+.fld:focus-visible{outline:3px solid var(--alarm);outline-offset:2px}
+.mini{font-family:var(--f-num);font-size:.78rem;letter-spacing:.04em;color:var(--mute);margin-top:1rem}
+.send{display:block;width:100%;margin-top:.55rem;font-family:var(--f);font-weight:700;
+  font-size:1.02rem;padding:.95rem 1.1rem;color:var(--night);background:var(--amber);
+  border:1px solid var(--amber);border-radius:0;cursor:pointer}
+.send:hover{background:var(--night);color:var(--paper)}
+.send:active{transform:translateY(1px)}
+.hp{position:absolute;left:-9999em}
+
+.work{display:grid;gap:1.75rem}
+@media (min-width:52rem){.work{grid-template-columns:1fr 1fr;column-gap:3rem}}
+.work h3{font-size:clamp(1.05rem,2.4vw,1.25rem);margin-bottom:.4rem}
+.work p{color:var(--mute);max-width:46ch;font-size:.98rem}
+
+.proof{display:grid;gap:1.75rem}
+@media (min-width:56rem){.proof{grid-template-columns:minmax(0,.65fr) minmax(0,1fr);gap:2.5rem;align-items:start}}
+.plate{background:var(--night);color:var(--paper);aspect-ratio:3/4;padding:1.2rem;
+  display:flex;flex-direction:column;justify-content:flex-end}
+.plate h3{font-size:1.15rem}
+.plate-spec{font-family:var(--f-num);font-size:.74rem;line-height:1.6;color:var(--dim);margin-top:.5rem}
+.plate-cap{color:var(--mute);font-size:.88rem;margin-top:.6rem;max-width:38ch}
+.facts{display:flex;flex-wrap:wrap;gap:.6rem 2rem;margin-bottom:1.35rem}
+.fact b{display:block;font-size:1.2rem;font-weight:700;letter-spacing:-.02em}
+.fact span{color:var(--mute);font-size:.85rem}
+.slot{border:1px solid var(--mute);padding:1rem 1.1rem;margin-bottom:.85rem}
+.slot h3{font-size:1.05rem}
+.slot p{color:var(--mute);font-size:.92rem;margin-top:.4rem}
+
+.foot{background:var(--night);color:var(--paper);padding-block:1.75rem 2.25rem}
+.foot-in{display:flex;flex-wrap:wrap;gap:.5rem 2rem;align-items:baseline;font-size:.92rem}
+.foot b{font-weight:700;font-size:1.05rem}
+.foot a{text-decoration:none;border-bottom:1px solid var(--dim)}
+.foot a:hover{border-bottom-color:var(--amber)}
+.foot small{width:100%;color:var(--dim);font-size:.82rem;max-width:60ch}
+.foot :focus-visible{outline-color:var(--amber)}
+
+/* ==========================================================================
+   ЛИПКАЯ ПОЛОСА ЗВОНКА. Второй из трёх заявленных рисков.
+   ========================================================================== */
+.callbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:var(--alarm);color:var(--night);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.callbar-in{display:flex;align-items:center;gap:.75rem 1.25rem;flex-wrap:wrap;
+  min-height:var(--bar);padding-block:.6rem}
+.callbar .num{font-family:var(--f-num);font-size:clamp(1rem,4vw,1.25rem);font-weight:700;
+  letter-spacing:-.01em;text-decoration:none;font-variant-numeric:tabular-nums}
+.callbar .why{font-size:.85rem;line-height:1.3}
+.callbar .go{margin-inline-start:auto;font-weight:700;font-size:.95rem;text-decoration:none;
+  background:var(--night);color:var(--paper);padding:.55rem .9rem}
+.callbar .go:hover{background:var(--paper);color:var(--night)}
+.callbar :focus-visible{outline:3px solid var(--night);outline-offset:2px}
+
+/* ==========================================================================
+   ДВИЖЕНИЕ. Единый ранний выход. Один оркестрованный момент — раскрытие
+   выбранной цели: цель заливается янтарём, панель приходит следом. Гейт
+   :has(input:focus) не даёт этому сыграть при загрузке. Остальное — наведение,
+   фокус, нажатие.
+   ========================================================================== */
+@media (prefers-reduced-motion:no-preference){
+  .t,.chip,.send,.tp-go,.callbar .go,.callbar .num,.foot a{
+    transition:background-color .12s var(--ease),color .12s var(--ease),
+               border-color .12s var(--ease),transform .1s var(--ease)}
+  .targets:has(input:focus) .tp{animation:tp-in .28s var(--ease) both}
+  @keyframes tp-in{from{opacity:0;transform:translateY(.35rem)}to{opacity:1;transform:none}}
+}
+</style>
+</head>
+<body>
+
+<section class="triage" aria-labelledby="h-dir">
+  <div class="wrap">
+    <div class="ident">
+      <b>Митрагост</b>
+      <h1>Антикризисная юридическая защита бизнеса</h1>
+    </div>
+
+    <div class="ask">
+      <h2 id="h-dir">С чем к нам приходят</h2>
+      <p>Опишите, что происходит. Если не знаете, к какому направлению это относится, —
+        просто расскажите своими словами.</p>
+    </div>
+
+    <div class="targets">
+      <input type="radio" name="t" id="t1" checked>
+      <input type="radio" name="t" id="t2">
+      <input type="radio" name="t" id="t3">
+      <input type="radio" name="t" id="t4">
+      <input type="radio" name="t" id="t5">
+      <input type="radio" name="t" id="t6">
+
+      <div class="targets-list">
+        <label class="t" for="t1">Субсидиарная ответственность<span class="arrow" aria-hidden="true">→</span></label>
+        <article class="tp" id="tp1"><div class="tp-grid">
+          <p class="hit">Под ударом — личное имущество</p>
+          <div><h3>Субсидиарная ответственность</h3>
+            <p>Долги компании пытаются взыскать с директора или собственника лично.</p>
+            <a class="tp-go" href="#situation">Описать эту ситуацию</a></div>
+        </div></article>
+
+        <label class="t" for="t2">Арест и блокировка счёта<span class="arrow" aria-hidden="true">→</span></label>
+        <article class="tp" id="tp2"><div class="tp-grid">
+          <p class="hit">Под ударом — оборотные деньги</p>
+          <div><h3>Арест и блокировка счёта</h3>
+            <p>Платежи встали, деньги списывают, банк не объясняет причину.</p>
+            <a class="tp-go" href="#situation">Описать эту ситуацию</a></div>
+        </div></article>
+
+        <label class="t" for="t3">Налоговые споры и проверки<span class="arrow" aria-hidden="true">→</span></label>
+        <article class="tp" id="tp3"><div class="tp-grid">
+          <p class="hit">Под ударом — доначисления и пени</p>
+          <div><h3>Налоговые споры и проверки</h3>
+            <p>Выездная проверка, требования, доначисления по итогам акта.</p>
+            <a class="tp-go" href="#situation">Описать эту ситуацию</a></div>
+        </div></article>
+
+        <label class="t" for="t4">Экономическая уголовка<span class="arrow" aria-hidden="true">→</span></label>
+        <article class="tp" id="tp4"><div class="tp-grid">
+          <p class="hit">Под ударом — личная свобода</p>
+          <div><h3>Экономическая уголовка</h3>
+            <p>Мошенничество, злоупотребление, налоговые и должностные составы.</p>
+            <a class="tp-go" href="#situation">Описать эту ситуацию</a></div>
+        </div></article>
+
+        <label class="t" for="t5">Корпоративные споры<span class="arrow" aria-hidden="true">→</span></label>
+        <article class="tp" id="tp5"><div class="tp-grid">
+          <p class="hit">Под ударом — контроль над компанией</p>
+          <div><h3>Корпоративные споры</h3>
+            <p>Споры участников, защита доли и контроля, оспаривание решений.</p>
+            <a class="tp-go" href="#situation">Описать эту ситуацию</a></div>
+        </div></article>
+
+        <label class="t" for="t6">Абонентское обслуживание<span class="arrow" aria-hidden="true">→</span></label>
+        <article class="tp" id="tp6"><div class="tp-grid">
+          <p class="hit">До кризиса — профилактика</p>
+          <div><h3>Абонентское обслуживание</h3>
+            <p>Постоянный юрист на бизнесе: договоры, риски, проверки до проблем.</p>
+            <a class="tp-go" href="#situation">Описать эту ситуацию</a></div>
+        </div></article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+
+  <div class="below">
+    <div class="wrap pitch">
+      <p class="slogan">Защита, когда всё против вас</p>
+      <p>Работаем с ситуациями, где счёт идёт на дни: блокировки счетов, субсидиарная
+        ответственность, налоговые споры, защита личных активов.</p>
+    </div>
+  </div>
+
+  <section class="sec" aria-labelledby="h-form">
+    <div class="wrap">
+      <h2 id="h-form">Опишите ситуацию</h2>
+      <div class="form-grid">
+        <div>
+          <p>Опишите, что происходит. Если не знаете, к какому направлению это относится, —
+            просто расскажите своими словами.</p>
+          <p class="mini">Реагируем в течение 30 минут</p>
+        </div>
+
+        <form action="/api/lead" method="post">
+          <span class="lab" id="lab-chips">С чего начать</span>
+          <div class="chips" role="group" aria-labelledby="lab-chips">
+            <a class="chip" href="#situation" data-prefix="Заблокировали счёт: ">Заблокировали счёт</a>
+            <a class="chip" href="#situation" data-prefix="Меня привлекают к ответственности лично: ">Привлекают лично</a>
+            <a class="chip" href="#situation" data-prefix="Налоговая проверка: ">Налоговая проверка</a>
+            <a class="chip" href="#situation" data-prefix="К компании подан иск: ">Иск к компании</a>
+          </div>
+
+          <label class="lab" for="situation">Ситуация</label>
+          <textarea class="fld" id="situation" name="message" required minlength="10" maxlength="5000"
+            placeholder="Например: пришло требование из налоговой на 6 млн, счёт заблокирован…"></textarea>
+
+          <label class="lab" for="phone">Телефон</label>
+          <input class="fld" id="phone" name="phone" type="tel" maxlength="32"
+            placeholder="Телефон (необязательно)">
+
+          <div class="hp" aria-hidden="true"><label>Website<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+
+          <button class="send" type="submit">Получить оценку ситуации</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-work">
+    <div class="wrap">
+      <h2 id="h-work">Как устроена наша работа</h2>
+      <div class="work">
+        <div><h3>Смотрим документы в день обращения</h3>
+          <p>В кризисе решение нужно сегодня, а не после согласования регламентов. Говорим,
+            что делать в ближайшие часы, ещё до заключения договора.</p></div>
+        <div><h3>Работаем там, где уже горит</h3>
+          <p>Не спокойное сопровождение, а дела, где наложен арест, подан иск, назначена
+            проверка или предъявлены требования лично к вам.</p></div>
+        <div><h3>Отделяем бизнес от личного имущества</h3>
+          <p>Выстраиваем защиту так, чтобы обязательства компании не дошли до вашей квартиры,
+            счетов и автомобиля.</p></div>
+        <div><h3>Стоимость и объём фиксируем до старта</h3>
+          <p>Вы понимаете, за что платите и какой исход реален. Без «оценим по ходу» и
+            открытых счётчиков.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-proof">
+    <div class="wrap">
+      <h2 id="h-proof">Как это работает на практике</h2>
+      <div class="proof">
+        <div>
+          <div class="plate">
+            <h3>Место под фото адвоката</h3>
+            <p class="plate-spec">Портрет по грудь · 3:4 · от 1200 px по короткой стороне ·
+              естественный свет · однотонный фон</p>
+          </div>
+          <p class="plate-cap">Встанет фотография из поля <code>photo</code> в
+            <code>content/lawyers.ts</code>. Поле пустое — плита зарезервирована.</p>
+        </div>
+        <div>
+          <div class="facts">
+            <p class="fact"><b>С 2007 года</b><span>ведём практику</span></p>
+            <p class="fact"><b>Адвокат</b><span>в кризисных делах</span></p>
+            <p class="fact"><b>Москва</b><span>и МО</span></p>
+          </div>
+          <article class="slot"><h3>Место под подтверждённый результат</h3>
+            <p>Проблема, что сделали, исход, срок в днях. Массив <code>cases</code> в
+              <code>content/landings.ts</code>. Без сумм, которые нельзя предъявить.</p></article>
+          <article class="slot"><h3>Место под подтверждённый результат</h3>
+            <p>Второй кейс из другого направления, чтобы была видна ширина практики.</p></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <b>Митрагост</b>
+    <span>Юридическая антикризисная служба · Москва и МО</span>
+    <a href="tel:+79299922884">+7&nbsp;929&nbsp;992-28-84</a>
+    <a href="https://t.me/mitragost_bot" target="_blank" rel="noopener noreferrer">Telegram</a>
+    <small>Материалы сайта носят информационный характер и не являются публичной офертой.</small>
+  </div>
+</footer>
+
+<div class="callbar">
+  <div class="wrap callbar-in">
+    <a class="num" href="tel:+79299922884">+7&nbsp;929&nbsp;992-28-84</a>
+    <span class="why">Реагируем в течение 30&nbsp;минут</span>
+    <a class="go" href="tel:+79299922884">Позвонить</a>
+  </div>
+</div>
+
+<script>
+/* Единственная роль JS: чип дописывает начало фразы в поле. Контент из JS не
+   рендерится; без JS чипы остаются ссылками на поле, страница полна. */
+(function(){
+  var f=document.getElementById('situation'), c=document.querySelectorAll('.chip');
+  if(!f||!c.length) return;
+  Array.prototype.forEach.call(c,function(chip){
+    chip.addEventListener('click',function(e){
+      e.preventDefault();
+      var p=chip.getAttribute('data-prefix')||'';
+      if(f.value.indexOf(p)!==0) f.value=p+f.value.replace(/^[^:]*:\s*/,'');
+      Array.prototype.forEach.call(c,function(x){x.removeAttribute('aria-current')});
+      chip.setAttribute('aria-current','true');
+      f.focus(); f.setSelectionRange(f.value.length,f.value.length);
+    });
+  });
+})();
+</script>
+</body>
+</html>

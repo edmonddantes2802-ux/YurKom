@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Демо 01 · Полоса - Митрагост</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,300;0,7..72,400;0,7..72,500;1,7..72,400&family=Golos+Text:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   01 ПОЛОСА
+   Газетный набор, а не интерфейс: холодная бумага, чёрные
+   линейки, выносные номера на поля, указатель с отточием.
+   Ни карточек, ни скруглений, ни теней.
+   Холодная бумага вместо тёплой - чтобы не читалось как
+   «премиум-крем с золотом».
+   ============================================================ */
+:root{
+  --paper:#f1f1ed;
+  --ink:#111212;
+  --muted:#55595c;
+  --faint:#82868a;
+  --rule:#111212;
+  --rule-soft:#c5c9cb;
+  --accent:#1b3a6b;
+  --max:1180px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Literata",Georgia,serif;
+  font-size:17px;
+  line-height:1.56;
+  font-optical-sizing:auto;
+}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--ink);color:var(--paper)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+.meta{font-family:"Golos Text",system-ui,sans-serif;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.meta--faint{color:var(--faint)}
+
+/* ---------- шапка-масthead ---------- */
+.masthead{padding-top:24px}
+.mh-row{display:flex;align-items:baseline;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.wordmark{font-size:21px;letter-spacing:.32em;text-transform:uppercase;font-weight:400;padding-left:.32em}
+.mh-right{display:flex;gap:26px;flex-wrap:wrap}
+.rule-double{margin-top:13px;border-top:1px solid var(--rule);position:relative}
+.rule-double:after{content:"";position:absolute;left:0;right:0;top:3px;border-top:3px solid var(--rule)}
+
+/* ---------- герой ---------- */
+.hero{padding:clamp(22px,3vw,40px) 0 0}
+.kicker{display:flex;align-items:baseline;gap:14px;margin-bottom:clamp(14px,1.8vw,22px)}
+.kicker:before{content:"";width:40px;height:1px;background:var(--rule);transform:translateY(-4px)}
+h1{
+  font-size:clamp(2.1rem,4.6vw,4.05rem);
+  line-height:1.02;
+  font-weight:400;
+  letter-spacing:-.022em;
+  margin-bottom:clamp(16px,2vw,26px);
+  max-width:20ch;
+}
+h1 em{font-style:italic;font-weight:400}
+
+.deck-row{
+  display:grid;
+  grid-template-columns:minmax(0,1.05fr) minmax(320px,.62fr);
+  gap:clamp(26px,4.4vw,60px);
+  padding-bottom:clamp(24px,3vw,40px);
+  border-bottom:1px solid var(--rule);
+  align-items:start;
+}
+.lead{font-size:clamp(1.08rem,1.5vw,1.32rem);line-height:1.44;max-width:36ch}
+.slogan{margin-top:18px;font-style:italic;font-size:1rem;color:var(--muted);padding-left:16px;border-left:1px solid var(--rule-soft)}
+
+.brief{padding-top:4px}
+.brief-label{border-top:1px solid var(--rule);padding-top:9px}
+.phone{display:block;font-size:clamp(1.3rem,2vw,1.62rem);letter-spacing:-.01em;margin-top:12px;border-bottom:1px solid var(--rule-soft);padding-bottom:5px;font-variant-numeric:lining-nums}
+.phone:hover{border-bottom-color:var(--accent);color:var(--accent)}
+.tg{display:inline-block;margin-top:12px;font-family:"Golos Text",sans-serif;font-size:13px;border-bottom:1px solid var(--rule-soft);padding-bottom:2px}
+.tg:hover{color:var(--accent);border-bottom-color:var(--accent)}
+
+.brief-form{margin-top:22px;border-top:1px solid var(--rule);padding-top:12px}
+.brief-form label{display:block;margin-bottom:6px}
+textarea,input[type=tel]{
+  width:100%;background:transparent;border:0;border-bottom:1px solid var(--rule-soft);
+  font-family:"Literata",serif;font-size:15px;color:var(--ink);padding:5px 0 7px;resize:vertical;border-radius:0;
+}
+textarea{min-height:64px}
+textarea::placeholder,input::placeholder{color:var(--faint);font-style:italic}
+textarea:focus,input:focus{outline:0;border-bottom-color:var(--accent)}
+.row{display:flex;gap:14px;align-items:flex-end;margin-top:8px}
+.row input{flex:1}
+button{
+  background:none;border:0;font-family:"Golos Text",sans-serif;font-size:11px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--ink);cursor:pointer;padding:5px 0;border-bottom:1px solid var(--ink);white-space:nowrap;
+}
+button:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.fine{margin-top:12px;font-family:"Golos Text",sans-serif;font-size:11px;line-height:1.5;color:var(--faint)}
+
+/* ---------- маркеры ---------- */
+.markers{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--rule)}
+.marker{padding:14px 0;display:flex;gap:11px;align-items:baseline}
+.marker + .marker{border-left:1px solid var(--rule-soft);padding-left:20px}
+.marker b{font-weight:500;font-size:1rem;letter-spacing:-.01em}
+.marker span{font-family:"Golos Text",sans-serif;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- секции ---------- */
+section{padding:clamp(30px,4vw,52px) 0}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:24px;border-top:1px solid var(--rule);padding-top:11px;flex-wrap:wrap}
+h2{font-size:clamp(1.4rem,2.6vw,2.05rem);line-height:1.1;font-weight:400;letter-spacing:-.015em}
+.sec-deck{color:var(--muted);max-width:44ch;font-size:.94rem;line-height:1.45}
+
+/* ---------- указатель ---------- */
+.index-list{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(28px,4vw,56px);margin-top:18px}
+.item{border-top:1px solid var(--rule-soft);padding:13px 0 15px}
+.item-link{display:flex;gap:12px;align-items:baseline}
+.item-t{font-size:1.1rem;line-height:1.25;letter-spacing:-.012em;flex:0 1 auto}
+.leader{flex:1;border-bottom:1px dotted var(--rule-soft);transform:translateY(-4px);min-width:18px}
+.item-a{font-family:"Golos Text",sans-serif;font-size:12px;color:var(--muted);transition:transform .25s,color .25s}
+.item p{margin:5px 0 0 0;font-size:.9rem;line-height:1.45;color:var(--muted);max-width:44ch}
+.item-link:hover .item-t{color:var(--accent)}
+.item-link:hover .item-a{transform:translateX(3px);color:var(--accent)}
+
+/* ---------- байлайн ---------- */
+.byline{
+  display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);
+  gap:clamp(22px,3.6vw,56px);
+  border-top:3px solid var(--rule);border-bottom:1px solid var(--rule);
+  padding:clamp(20px,2.8vw,34px) 0;
+}
+.byline-label{margin-bottom:12px}
+.byline-name{font-size:clamp(1.6rem,2.8vw,2.15rem);line-height:1.05;letter-spacing:-.02em}
+.byline-role{margin-top:10px;font-family:"Golos Text",sans-serif;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.byline-note{font-size:1rem;line-height:1.55;max-width:46ch}
+.byline-note + .byline-note{margin-top:11px;color:var(--muted)}
+.dir-list{margin-top:16px;display:flex;flex-wrap:wrap;gap:5px 0}
+.dir-list a{font-family:"Golos Text",sans-serif;font-size:12px;border-bottom:1px solid var(--rule-soft);margin-right:15px;padding-bottom:2px}
+.dir-list a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* ---------- порядок ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,2.6vw,36px);margin-top:18px}
+.step{border-top:1px solid var(--rule);padding-top:10px}
+.step h3{font-size:1.06rem;font-weight:500;letter-spacing:-.01em;margin-bottom:6px}
+.step p{font-size:.92rem;line-height:1.5;color:var(--muted)}
+
+/* ---------- вопросы: две колонки, всё открыто ---------- */
+.qa{columns:2;column-gap:clamp(28px,4vw,56px);margin-top:18px}
+.qa-item{break-inside:avoid;padding:12px 0 14px;border-top:1px solid var(--rule-soft)}
+.qa-q{font-size:1rem;font-weight:500;letter-spacing:-.01em;margin-bottom:5px}
+.qa-a{font-size:.92rem;line-height:1.55;color:var(--muted)}
+
+/* ---------- финал ---------- */
+.close{border-top:3px solid var(--rule);padding:clamp(24px,3.4vw,40px) 0}
+.close-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:end}
+.close h2{max-width:22ch}
+.close-actions{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+
+footer{border-top:1px solid var(--rule);padding:16px 0 24px}
+.foot{display:flex;justify-content:space-between;gap:22px;flex-wrap:wrap;align-items:baseline}
+.foot a{border-bottom:1px solid transparent}
+.foot a:hover{border-bottom-color:var(--rule-soft)}
+.foot-links{display:flex;gap:20px;flex-wrap:wrap}
+.foot-note{margin-top:12px;font-family:"Golos Text",sans-serif;font-size:11px;color:var(--faint);max-width:70ch}
+
+@media (max-width:900px){
+  .deck-row{grid-template-columns:1fr;gap:26px}
+  .brief{border-top:1px solid var(--rule-soft);padding-top:18px}
+  .index-list{grid-template-columns:1fr}
+  .byline{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr;gap:18px}
+  .qa{columns:1}
+  .close-inner{grid-template-columns:1fr}
+  .markers{grid-template-columns:1fr}
+  .marker + .marker{border-left:0;border-top:1px solid var(--rule-soft);padding-left:0}
+}
+
+/* На телефоне шапка не должна занимать четверть экрана: служебная строка
+   и город уходят, остаются название и предмет разговора */
+@media (max-width:700px){
+  .mh-right .meta:first-child{display:none}
+  .mh-row{gap:10px}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="mh-row">
+      <span class="wordmark">Митрагост</span>
+      <div class="mh-right">
+        <span class="meta">Юридическая антикризисная служба</span>
+        <span class="meta meta--faint">Москва · МО · с 2007</span>
+      </div>
+    </div>
+    <div class="rule-double"></div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="kicker meta">Практика · кризис бизнеса</p>
+
+      <h1>Антикризисная<br>юридическая защита<br><em>бизнеса</em></h1>
+      <div class="deck-row">
+        <div>
+          <p class="lead">Работаем с ситуациями, где счёт идёт на дни: блокировки счетов, субсидиарная ответственность, налоговые споры, защита личных активов</p>
+          <p class="slogan">Защита, когда всё против вас</p>
+        </div>
+
+        <aside class="brief">
+          <p class="brief-label meta">Оценка ситуации бесплатно</p>
+          <a class="phone" href="tel:+79299922884">+7 929 992-28-84</a>
+          <a class="tg" href="https://t.me/mitragost_bot">Написать в Telegram</a>
+
+          <form class="brief-form" onsubmit="return false">
+            <label class="meta" for="d1">Что произошло</label>
+            <textarea id="d1" placeholder="Пришло требование из налоговой на 6 млн, счёт заблокирован"></textarea>
+            <div class="row">
+              <input type="tel" placeholder="Телефон">
+              <button type="submit">Отправить</button>
+            </div>
+          </form>
+          <p class="fine">Отвечаем в течение 30 минут в рабочее время. Отправляя заявку, вы соглашаетесь с политикой обработки персональных данных</p>
+        </aside>
+      </div>
+
+      <div class="markers">
+        <div class="marker"><b>С 2007 года</b><span>ведём практику</span></div>
+        <div class="marker"><b>Адвокат</b><span>в кризисных делах</span></div>
+        <div class="marker"><b>Москва</b><span>и Московская область</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>С чем приходят</h2>
+        <p class="sec-deck">Если вашей ситуации в списке нет, опишите её своими словами. Разберём и скажем, беремся ли</p>
+      </div>
+
+      <div class="index-list">
+        <article class="item">
+          <a class="item-link" href="#"><span class="item-t">Субсидиарная ответственность</span><span class="leader"></span><span class="item-a">→</span></a>
+          <p>Долги компании пытаются взыскать с директора или собственника лично</p>
+        </article>
+        <article class="item">
+          <a class="item-link" href="#"><span class="item-t">Арест и блокировка счёта</span><span class="leader"></span><span class="item-a">→</span></a>
+          <p>Платежи встали, деньги списывают, банк не объясняет причину</p>
+        </article>
+        <article class="item">
+          <a class="item-link" href="#"><span class="item-t">Налоговые споры и проверки</span><span class="leader"></span><span class="item-a">→</span></a>
+          <p>Выездная проверка, требования, доначисления по итогам акта</p>
+        </article>
+        <article class="item">
+          <a class="item-link" href="#"><span class="item-t">Экономическая уголовка</span><span class="leader"></span><span class="item-a">→</span></a>
+          <p>Мошенничество, злоупотребление, налоговые и должностные составы</p>
+        </article>
+        <article class="item">
+          <a class="item-link" href="#"><span class="item-t">Корпоративные споры</span><span class="leader"></span><span class="item-a">→</span></a>
+          <p>Споры участников, защита доли и контроля, оспаривание решений</p>
+        </article>
+        <article class="item">
+          <a class="item-link" href="#"><span class="item-t">Абонентское обслуживание</span><span class="leader"></span><span class="item-a">→</span></a>
+          <p>Постоянный юрист на бизнесе: договоры, риски, проверки до проблем</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="byline">
+        <div>
+          <p class="byline-label meta">Ведёт ваше дело</p>
+          <p class="byline-name">Иван Спирин</p>
+          <p class="byline-role">Адвокат · с 2007 года · Москва и МО</p>
+        </div>
+        <div>
+          <p class="byline-note">Обращение попадает напрямую к адвокату. Он читает документы, он называет план действий и стоимость. Между вами и решением нет посредника, который «передаст юристу»</p>
+          <p class="byline-note">Стоимость и объём работ фиксируются до начала работы: вы понимаете, за что платите и какой исход реален</p>
+          <div class="dir-list">
+            <a href="#">Субсидиарная ответственность</a>
+            <a href="#">Арест счёта</a>
+            <a href="#">Налоговые споры</a>
+            <a href="#">Экономическая уголовка</a>
+            <a href="#">Корпоративные споры</a>
+            <a href="#">Абонентское обслуживание</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Что происходит дальше</h2>
+        <p class="sec-deck">Первые действия называем до заключения договора, а не после оплаты</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>Разбираем ситуацию</h3>
+          <p>Читаем документы, которые вы пришлёте, и определяем, кто и на каком основании действует</p>
+        </div>
+        <div class="step">
+          <h3>Говорим, что делать сегодня</h3>
+          <p>Называем первые действия и горящие сроки, до заключения договора</p>
+        </div>
+        <div class="step">
+          <h3>Фиксируем объём и стоимость</h3>
+          <p>Вы понимаете, за что платите и какой исход реален, до старта работы</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2>Вопросы</h2></div>
+      <div class="qa">
+        <div class="qa-item">
+          <p class="qa-q">Что происходит в первый день?</p>
+          <p class="qa-a">Читаем документы, которые вы пришлёте, и определяем, кто и на каком основании действует. Ещё до заключения договора называем первые действия и говорим, какие сроки горят</p>
+        </div>
+        <div class="qa-item">
+          <p class="qa-q">Сколько стоит разбор ситуации?</p>
+          <p class="qa-a">Первичная оценка бесплатна. Стоимость работы называем после того, как увидели документы, и фиксируем её до старта</p>
+        </div>
+        <div class="qa-item">
+          <p class="qa-q">Вы гарантируете результат?</p>
+          <p class="qa-a">Нет. Адвокат не вправе гарантировать исход дела. Мы говорим, какие риски реальны, что можно оспорить и сколько времени это займёт</p>
+        </div>
+        <div class="qa-item">
+          <p class="qa-q">С какими ситуациями вы не работаете?</p>
+          <p class="qa-a">Бытовые споры на небольшие суммы, типовые массовые дела без экономической значимости и любые дела, где от нас требуют гарантии результата</p>
+        </div>
+        <div class="qa-item">
+          <p class="qa-q">Что вы делаете с моими данными?</p>
+          <p class="qa-a">Используем их, чтобы ответить по существу: заявка уходит в закрытую рабочую группу, счётчик аналитики не загружается без согласия</p>
+        </div>
+        <div class="qa-item">
+          <p class="qa-q">Работаете с другими регионами?</p>
+          <p class="qa-a">Постоянно работаем с Москвой и Московской областью. Часть дел можно вести дистанционно, часть требует присутствия</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="close">
+    <div class="wrap">
+      <div class="close-inner">
+        <h2>Опишите, что происходит. Ответим по существу, а не шаблоном</h2>
+        <div class="close-actions">
+          <a class="tg" href="tel:+79299922884">+7 929 992-28-84</a>
+          <a class="tg" href="https://t.me/mitragost_bot">Telegram</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <span class="meta">© 2026 Митрагост · юридическая антикризисная служба</span>
+      <div class="foot-links">
+        <a class="meta" href="#">Обработка персональных данных</a>
+        <a class="meta" href="#">info.n1@yandex.ru</a>
+      </div>
+    </div>
+    <p class="foot-note">Информация на сайте не является публичной офертой. Результат по каждому делу зависит от его обстоятельств</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Митрагост — антикризисная юридическая защита бизнеса</title>
+<style>
+/* ==========================================================================
+   ТОКЕНЫ. Перекраска макета = правка только этого блока.
+   Шесть именованных цветов, ни одного сырого значения ниже по разметке.
+   ========================================================================== */
+:root{
+  --ink:#171310;         /* тёплый графит: плита, основной текст на бумаге */
+  --linen:#F2EDE4;       /* тёплая бумага: фон страницы и поля внутри плиты */
+  --surik:#E0431F;       /* сурик: только правила и метки, никогда не текст */
+  --surik-deep:#BC3210;  /* сурик под заливку с текстом и под текст на бумаге */
+  --sand:#C0B0A0;        /* вторичный текст на тёмном */
+  --umber:#5E5046;       /* вторичный текст на бумаге */
+
+  /* производные поверхности и волосяные линии */
+  --ink-2:#221C17;
+  --hair-light:rgba(23,19,16,.16);
+  --hair-strong:rgba(23,19,16,.34);
+  --hair-dark:rgba(242,237,228,.18);
+
+  --f-display:Charter,'Bitstream Charter','Iowan Old Style',Constantia,Cambria,Georgia,serif;
+  --f-ui:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --f-data:ui-monospace,'Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
+
+  --wrap:74rem;
+  --gutter:clamp(1.15rem,4vw,3rem);
+  --step:clamp(3rem,7vw,5.5rem);
+  --ease:cubic-bezier(.2,.7,.25,1);
+}
+
+/* ==========================================================================
+   БАЗА
+   ========================================================================== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  background:var(--linen);color:var(--ink);
+  font-family:var(--f-ui);font-size:1rem;line-height:1.6;
+  overflow-wrap:break-word;text-rendering:optimizeLegibility;
+}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--surik);outline-offset:3px}
+
+.wrap{width:100%;max-width:var(--wrap);margin-inline:auto;padding-inline:var(--gutter)}
+.hair{border:0;border-top:1px solid var(--hair-light)}
+
+h1,h2,h3{font-family:var(--f-display);font-weight:600;line-height:1.06;letter-spacing:-.02em}
+h1{font-size:clamp(1.95rem,5.2vw,3.15rem)}
+h2{font-size:clamp(1.6rem,4vw,2.4rem)}
+h3{font-size:clamp(1.18rem,2.4vw,1.55rem);line-height:1.15}
+p{max-width:68ch}
+
+/* Метка «Под ударом — …» классифицирует, а не украшает: моноширинный здесь
+   работает как рубрикатор реестра, поэтому и оставлен. */
+.mark{
+  font-family:var(--f-data);font-size:.72rem;line-height:1.45;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--surik-deep);
+}
+
+/* ==========================================================================
+   ШАПКА
+   ========================================================================== */
+.top{
+  position:sticky;top:0;z-index:20;
+  background:var(--linen);border-bottom:1px solid var(--hair-light);
+}
+.top-in{display:flex;align-items:baseline;gap:.5rem 1.4rem;flex-wrap:wrap;padding-block:.85rem}
+.brand{font-family:var(--f-display);font-size:1.22rem;letter-spacing:-.015em;text-decoration:none}
+.brand-sub{color:var(--umber);font-size:.82rem}
+.top-phone{
+  margin-inline-start:auto;font-family:var(--f-data);font-size:.95rem;
+  font-variant-numeric:tabular-nums;text-decoration:none;
+  border-bottom:2px solid var(--surik);padding-bottom:.1rem;
+}
+.top-phone:hover{color:var(--surik-deep)}
+
+/* ==========================================================================
+   ГЕРОЙ. Заголовок держит полную меру, пояснение уходит в правый рельс —
+   у страницы нет ни одной центрированной оси.
+   ========================================================================== */
+.hero{padding-block:clamp(2.5rem,7vw,4.75rem) 0}
+.hero-grid{display:grid;gap:1.5rem}
+.hero h1{max-width:22ch}
+.hero-rule{width:5.5rem;height:3px;background:var(--surik);margin-top:1.5rem}
+.hero-slogan{
+  font-family:var(--f-display);font-size:clamp(1.15rem,2.6vw,1.6rem);
+  line-height:1.25;letter-spacing:-.01em;max-width:26ch;
+}
+.hero-sub{color:var(--umber);font-size:1.02rem;max-width:56ch;margin-top:.85rem}
+@media (min-width:60rem){
+  .hero-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:end;gap:3rem}
+  .hero-side{padding-bottom:.35rem}
+}
+
+/* ==========================================================================
+   ПЛИТА — единственное тёмное место и единственное вложение на странице.
+   Внутри: номер телефона крупнее всего остального на макете и форма, поля
+   которой светлые: тёмный корпус с двумя горящими окнами.
+   ========================================================================== */
+.slab{
+  margin-top:clamp(2.25rem,6vw,3.5rem);
+  background:var(--ink);color:var(--linen);
+  border-top:3px solid var(--surik);
+}
+.slab-in{display:grid;gap:2.25rem;padding-block:clamp(2rem,5vw,3rem)}
+@media (min-width:64rem){
+  .slab-in{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:3.5rem;align-items:stretch}
+  .call-col{border-right:1px solid var(--hair-dark);padding-right:3rem}
+}
+
+.call-label{display:block;font-size:.86rem;color:var(--sand);margin-bottom:.55rem}
+.call{
+  display:inline-block;font-family:var(--f-display);
+  font-size:clamp(2.5rem,10.5vw,3rem);line-height:1;letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;color:var(--linen);text-decoration:none;
+  border-bottom:2px solid transparent;
+}
+.call:hover{border-bottom-color:var(--surik)}
+.call-note{
+  font-family:var(--f-data);font-size:.8rem;letter-spacing:.02em;
+  color:var(--sand);margin-top:1rem;max-width:34ch;
+}
+.call-alt{margin-top:1.35rem;font-size:.92rem;color:var(--sand);max-width:36ch}
+.call-alt a{color:var(--linen);text-decoration:none;border-bottom:1px solid var(--hair-dark)}
+.call-alt a:hover{border-bottom-color:var(--surik)}
+
+.form-hint{color:var(--sand);font-size:.95rem;margin-top:.7rem;max-width:52ch}
+.field-label{
+  display:block;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--sand);margin-top:1.5rem;margin-bottom:.5rem;
+}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{
+  font-size:.88rem;line-height:1.25;padding:.45rem .8rem;
+  color:var(--sand);text-decoration:none;
+  background:var(--ink-2);border:1px solid var(--hair-dark);
+}
+.chip:hover{color:var(--linen);border-color:var(--sand)}
+.chip[aria-current="true"]{background:var(--surik-deep);border-color:var(--surik-deep);color:var(--linen)}
+
+.input{
+  width:100%;font:inherit;font-size:1rem;color:var(--ink);
+  background:var(--linen);border:1px solid var(--linen);border-radius:0;
+  padding:.85rem .9rem;
+}
+textarea.input{min-height:8.5rem;resize:vertical;line-height:1.5}
+.input::placeholder{color:var(--umber);opacity:1}
+.input:focus-visible{outline:3px solid var(--surik);outline-offset:2px}
+
+.hp{position:absolute;left:-9999em}
+.submit{
+  display:block;width:100%;margin-top:1.75rem;
+  font:inherit;font-size:1rem;font-weight:600;
+  padding:.95rem 1.2rem;color:var(--linen);background:var(--surik-deep);
+  border:1px solid var(--surik-deep);border-radius:0;cursor:pointer;
+}
+.submit:hover{background:var(--linen);border-color:var(--linen);color:var(--ink)}
+.submit:active{transform:translateY(1px)}
+
+/* ==========================================================================
+   УКАЗАТЕЛЬ НАПРАВЛЕНИЙ. Шесть заголовков кучным набором — как ключевые
+   слова в конце книги. Ни карточек, ни перечня на линейках. Переключение
+   на радиокнопках: без JS работает целиком, весь текст лежит в разметке.
+   ========================================================================== */
+.section{padding-block:var(--step)}
+.section-head{max-width:52ch}
+.section-head p{color:var(--umber);margin-top:.85rem}
+
+.index{margin-top:clamp(1.75rem,4vw,2.5rem)}
+.index>input{position:absolute;opacity:0;pointer-events:none}
+.index-tags{
+  display:flex;flex-wrap:wrap;gap:.3rem 1.75rem;
+  padding-bottom:1.35rem;border-bottom:1px solid var(--hair-strong);
+}
+.index-tag{
+  font-family:var(--f-display);font-size:clamp(1.02rem,2.5vw,1.4rem);
+  line-height:1.35;letter-spacing:-.015em;color:var(--umber);cursor:pointer;
+  border-bottom:2px solid transparent;padding-bottom:.15rem;
+}
+.index-tag:hover{color:var(--ink)}
+
+.panel{display:none;padding-top:1.6rem}
+.panel-grid{display:grid;gap:.9rem}
+.panel p{color:var(--umber);max-width:56ch}
+.panel-link{
+  display:inline-block;margin-top:.5rem;font-size:.95rem;font-weight:600;
+  color:var(--surik-deep);text-decoration:none;
+  border-bottom:2px solid var(--surik);padding-bottom:.1rem;
+}
+.panel-link:hover{color:var(--ink)}
+@media (min-width:56rem){
+  .panel-grid{grid-template-columns:minmax(0,24ch) minmax(0,1fr);gap:2.5rem;align-items:start}
+}
+
+#dir-1:checked~.index-tags [for="dir-1"],
+#dir-2:checked~.index-tags [for="dir-2"],
+#dir-3:checked~.index-tags [for="dir-3"],
+#dir-4:checked~.index-tags [for="dir-4"],
+#dir-5:checked~.index-tags [for="dir-5"],
+#dir-6:checked~.index-tags [for="dir-6"]{color:var(--ink);border-bottom-color:var(--surik)}
+
+#dir-1:focus-visible~.index-tags [for="dir-1"],
+#dir-2:focus-visible~.index-tags [for="dir-2"],
+#dir-3:focus-visible~.index-tags [for="dir-3"],
+#dir-4:focus-visible~.index-tags [for="dir-4"],
+#dir-5:focus-visible~.index-tags [for="dir-5"],
+#dir-6:focus-visible~.index-tags [for="dir-6"]{outline:3px solid var(--surik);outline-offset:4px}
+
+#dir-1:checked~.index-panels #panel-1,
+#dir-2:checked~.index-panels #panel-2,
+#dir-3:checked~.index-panels #panel-3,
+#dir-4:checked~.index-panels #panel-4,
+#dir-5:checked~.index-panels #panel-5,
+#dir-6:checked~.index-panels #panel-6{display:block}
+
+/* ==========================================================================
+   ГРОССБУХ «Как устроена наша работа». Намеренно тихий блок.
+   ========================================================================== */
+.ledger{margin-top:clamp(1.75rem,4vw,2.5rem);display:grid;border-top:1px solid var(--hair-strong)}
+.ledger>div{padding-block:1.5rem;border-bottom:1px solid var(--hair-light)}
+.ledger dt{font-family:var(--f-display);font-size:clamp(1.1rem,2.3vw,1.34rem);line-height:1.2;letter-spacing:-.015em}
+.ledger dd{color:var(--umber);margin-top:.5rem;max-width:52ch;font-size:.98rem}
+@media (min-width:52rem){
+  .ledger{grid-template-columns:1fr 1fr;column-gap:3.5rem}
+}
+
+/* ==========================================================================
+   ДОКАЗАТЕЛЬСТВО. Заглушки — не «сломанная картинка», а зарезервированные
+   плиты с технической спекой того, что туда встанет.
+   ========================================================================== */
+.proof{display:grid;gap:2.25rem;margin-top:clamp(1.75rem,4vw,2.5rem)}
+@media (min-width:56rem){
+  .proof{grid-template-columns:minmax(0,.7fr) minmax(0,1fr);gap:3.5rem;align-items:start}
+}
+.plate{
+  background:var(--ink);color:var(--linen);
+  aspect-ratio:3/4;padding:1.5rem;
+  display:flex;flex-direction:column;justify-content:flex-end;
+}
+.plate h3{color:var(--linen)}
+.spec{
+  font-family:var(--f-data);font-size:.76rem;line-height:1.7;
+  color:var(--sand);margin-top:.75rem;
+}
+.plate-cap{font-size:.88rem;color:var(--umber);margin-top:.75rem;max-width:38ch}
+
+.markers{display:grid;border-top:1px solid var(--hair-strong)}
+.markers>div{
+  display:flex;align-items:baseline;gap:.75rem;flex-wrap:wrap;
+  padding-block:.9rem;border-bottom:1px solid var(--hair-light);
+}
+.marker-value{font-family:var(--f-display);font-size:1.25rem;letter-spacing:-.015em}
+.marker-label{
+  font-family:var(--f-data);font-size:.76rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--umber);
+}
+
+.slots{display:grid;gap:1rem;margin-top:1.75rem}
+.slot{border:1px solid var(--hair-strong);padding:1.15rem 1.25rem}
+.slot h3{font-size:1.05rem}
+.slot .spec{color:var(--umber)}
+
+/* ==========================================================================
+   ПОДВАЛ
+   ========================================================================== */
+.foot{border-top:1px solid var(--hair-strong);padding-block:2.25rem 3rem}
+.foot-in{display:flex;flex-wrap:wrap;gap:.75rem 2.25rem;align-items:baseline}
+.foot a{text-decoration:none;border-bottom:1px solid var(--hair-strong)}
+.foot a:hover{border-bottom-color:var(--surik)}
+.foot-note{color:var(--umber);font-size:.88rem;width:100%;max-width:60ch;margin-top:.5rem}
+
+/* ==========================================================================
+   ДВИЖЕНИЕ. Единый ранний выход: всё движение объявлено внутри одного
+   no-preference и снимается целиком при prefers-reduced-motion.
+   Ровно один оркестрованный момент — раскрытие направления: панель приходит,
+   суриковое подчёркивание встаёт под выбранным заголовком. Гейт
+   :has(input:focus) не даёт этому сыграть при загрузке — до первого действия
+   человека фокуса в указателе нет. Всё остальное движение на странице —
+   реакция на наведение, фокус и нажатие.
+   ========================================================================== */
+@media (prefers-reduced-motion:no-preference){
+  .top-phone,.call,.call-alt a,.chip,.submit,.index-tag,.panel-link,.foot a{
+    transition:color .14s var(--ease),background-color .14s var(--ease),
+               border-color .14s var(--ease),transform .1s var(--ease);
+  }
+  .index:has(input:focus) .panel{animation:panel-in .34s var(--ease) both}
+  @keyframes panel-in{
+    from{opacity:0;transform:translateY(.5rem)}
+    to{opacity:1;transform:none}
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top">Митрагост</a>
+    <span class="brand-sub">Юридическая антикризисная служба</span>
+    <a class="top-phone" href="tel:+79299922884">+7&nbsp;929&nbsp;992-28-84</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Антикризисная юридическая защита бизнеса</h1>
+        <div class="hero-rule"></div>
+      </div>
+      <div class="hero-side">
+        <p class="hero-slogan">Защита, когда всё против вас</p>
+        <p class="hero-sub">Работаем с ситуациями, где счёт идёт на дни: блокировки счетов,
+          субсидиарная ответственность, налоговые споры, защита личных активов.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПЛИТА: номер, по которому звонят, и поле, в которое пишут, — в одном объекте. -->
+  <section class="slab" aria-labelledby="slab-h">
+    <div class="wrap slab-in">
+
+      <div class="call-col">
+        <span class="call-label">Позвонить сейчас</span>
+        <a class="call" href="tel:+79299922884">+7&nbsp;929&nbsp;992-28-84</a>
+        <p class="call-note">Реагируем в течение 30 минут</p>
+        <p class="call-alt">Не можете говорить?
+          <a href="https://t.me/mitragost_bot" target="_blank" rel="noopener noreferrer">Напишите в Telegram</a>
+          или заполните форму рядом.</p>
+      </div>
+
+      <form class="form" action="/api/lead" method="post">
+        <h2 id="slab-h">Опишите ситуацию</h2>
+        <p class="form-hint">Опишите, что происходит. Если не знаете, к какому направлению это
+          относится, — просто расскажите своими словами.</p>
+
+        <span class="field-label" id="chips-label">С чего начать</span>
+        <div class="chips" role="group" aria-labelledby="chips-label">
+          <a class="chip" href="#situation" data-prefix="Заблокировали счёт: ">Заблокировали счёт</a>
+          <a class="chip" href="#situation" data-prefix="Меня привлекают к ответственности лично: ">Привлекают лично</a>
+          <a class="chip" href="#situation" data-prefix="Налоговая проверка: ">Налоговая проверка</a>
+          <a class="chip" href="#situation" data-prefix="К компании подан иск: ">Иск к компании</a>
+        </div>
+
+        <label class="field-label" for="situation">Ситуация</label>
+        <textarea class="input" id="situation" name="message" required minlength="10" maxlength="5000"
+          placeholder="Например: пришло требование из налоговой на 6 млн, счёт заблокирован…"></textarea>
+
+        <label class="field-label" for="phone">Телефон</label>
+        <input class="input" id="phone" name="phone" type="tel" maxlength="32"
+          placeholder="Телефон (необязательно)">
+
+        <div class="hp" aria-hidden="true">
+          <label>Website<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+        </div>
+
+        <button class="submit" type="submit">Получить оценку ситуации</button>
+      </form>
+
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="dir-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="dir-h">С чем к нам приходят</h2>
+        <p>Выберите то, что происходит с вами: под заголовком видно, что именно под ударом.</p>
+      </div>
+
+      <div class="index">
+        <input type="radio" name="dir" id="dir-1" checked>
+        <input type="radio" name="dir" id="dir-2">
+        <input type="radio" name="dir" id="dir-3">
+        <input type="radio" name="dir" id="dir-4">
+        <input type="radio" name="dir" id="dir-5">
+        <input type="radio" name="dir" id="dir-6">
+
+        <div class="index-tags">
+          <label class="index-tag" for="dir-1">Субсидиарная ответственность</label>
+          <label class="index-tag" for="dir-2">Арест и блокировка счёта</label>
+          <label class="index-tag" for="dir-3">Налоговые споры и проверки</label>
+          <label class="index-tag" for="dir-4">Экономическая уголовка</label>
+          <label class="index-tag" for="dir-5">Корпоративные споры</label>
+          <label class="index-tag" for="dir-6">Абонентское обслуживание</label>
+        </div>
+
+        <div class="index-panels">
+          <article class="panel" id="panel-1">
+            <div class="panel-grid">
+              <p class="mark">Под ударом — личное имущество</p>
+              <div>
+                <h3>Субсидиарная ответственность</h3>
+                <p>Долги компании пытаются взыскать с директора или собственника лично.</p>
+                <a class="panel-link" href="#situation">Описать эту ситуацию</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel" id="panel-2">
+            <div class="panel-grid">
+              <p class="mark">Под ударом — оборотные деньги</p>
+              <div>
+                <h3>Арест и блокировка счёта</h3>
+                <p>Платежи встали, деньги списывают, банк не объясняет причину.</p>
+                <a class="panel-link" href="#situation">Описать эту ситуацию</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel" id="panel-3">
+            <div class="panel-grid">
+              <p class="mark">Под ударом — доначисления и пени</p>
+              <div>
+                <h3>Налоговые споры и проверки</h3>
+                <p>Выездная проверка, требования, доначисления по итогам акта.</p>
+                <a class="panel-link" href="#situation">Описать эту ситуацию</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel" id="panel-4">
+            <div class="panel-grid">
+              <p class="mark">Под ударом — личная свобода</p>
+              <div>
+                <h3>Экономическая уголовка</h3>
+                <p>Мошенничество, злоупотребление, налоговые и должностные составы.</p>
+                <a class="panel-link" href="#situation">Описать эту ситуацию</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel" id="panel-5">
+            <div class="panel-grid">
+              <p class="mark">Под ударом — контроль над компанией</p>
+              <div>
+                <h3>Корпоративные споры</h3>
+                <p>Споры участников, защита доли и контроля, оспаривание решений.</p>
+                <a class="panel-link" href="#situation">Описать эту ситуацию</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel" id="panel-6">
+            <div class="panel-grid">
+              <p class="mark">До кризиса — профилактика</p>
+              <div>
+                <h3>Абонентское обслуживание</h3>
+                <p>Постоянный юрист на бизнесе: договоры, риски, проверки до проблем.</p>
+                <a class="panel-link" href="#situation">Описать эту ситуацию</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="hair">
+
+  <section class="section" aria-labelledby="work-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="work-h">Как устроена наша работа</h2></div>
+      <dl class="ledger">
+        <div>
+          <dt>Смотрим документы в день обращения</dt>
+          <dd>В кризисе решение нужно сегодня, а не после согласования регламентов. Говорим,
+            что делать в ближайшие часы, ещё до заключения договора.</dd>
+        </div>
+        <div>
+          <dt>Работаем там, где уже горит</dt>
+          <dd>Не спокойное сопровождение, а дела, где наложен арест, подан иск, назначена
+            проверка или предъявлены требования лично к вам.</dd>
+        </div>
+        <div>
+          <dt>Отделяем бизнес от личного имущества</dt>
+          <dd>Выстраиваем защиту так, чтобы обязательства компании не дошли до вашей квартиры,
+            счетов и автомобиля.</dd>
+        </div>
+        <div>
+          <dt>Стоимость и объём фиксируем до старта</dt>
+          <dd>Вы понимаете, за что платите и какой исход реален. Без «оценим по ходу» и
+            открытых счётчиков.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <hr class="hair">
+
+  <section class="section" aria-labelledby="proof-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="proof-h">Как это работает на практике</h2></div>
+
+      <div class="proof">
+        <div>
+          <div class="plate">
+            <h3>Место под фото адвоката</h3>
+            <p class="spec">Портрет по грудь · кадр 3:4 · от 1200&nbsp;px по короткой стороне ·
+              естественный свет · однотонный фон · без стеллажа с кодексами за спиной.</p>
+          </div>
+          <p class="plate-cap">Встанет фотография из поля <code>photo</code> в
+            <code>content/lawyers.ts</code>. Пока оно пустое, плита остаётся зарезервированной.</p>
+        </div>
+
+        <div>
+          <dl class="markers">
+            <div><dt class="marker-value">С 2007 года</dt><dd class="marker-label">ведём практику</dd></div>
+            <div><dt class="marker-value">Адвокат</dt><dd class="marker-label">в кризисных делах</dd></div>
+            <div><dt class="marker-value">Москва</dt><dd class="marker-label">и МО</dd></div>
+          </dl>
+
+          <div class="slots">
+            <article class="slot">
+              <h3>Место под подтверждённый результат</h3>
+              <p class="spec">Проблема → что сделали → исход → срок в днях. Массив
+                <code>cases</code> в <code>content/landings.ts</code>. Без сумм, которые нельзя
+                предъявить.</p>
+            </article>
+            <article class="slot">
+              <h3>Место под подтверждённый результат</h3>
+              <p class="spec">Второй кейс из другого направления, чтобы была видна ширина
+                практики, а не одна удача.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span class="brand">Митрагост</span>
+    <span class="brand-sub">Юридическая антикризисная служба · Москва и МО</span>
+    <a href="tel:+79299922884">+7&nbsp;929&nbsp;992-28-84</a>
+    <a href="https://t.me/mitragost_bot" target="_blank" rel="noopener noreferrer">Telegram</a>
+    <p class="foot-note">Материалы сайта носят информационный характер и не являются публичной
+      офертой.</p>
+  </div>
+</footer>
+
+<script>
+/* Единственная роль JS: чип дописывает начало фразы в поле и ставит туда каретку.
+   Контент из JS не рендерится. Без JS чипы остаются обычными ссылками на поле —
+   человек переходит к нему и пишет сам, страница полна и работоспособна. */
+(function () {
+  var field = document.getElementById('situation');
+  var chips = document.querySelectorAll('.chip');
+  if (!field || !chips.length) return;
+
+  Array.prototype.forEach.call(chips, function (chip) {
+    chip.addEventListener('click', function (e) {
+      e.preventDefault();
+      var prefix = chip.getAttribute('data-prefix') || '';
+      if (field.value.indexOf(prefix) !== 0) {
+        field.value = prefix + field.value.replace(/^[^:]*:\s*/, '');
+      }
+      Array.prototype.forEach.call(chips, function (c) { c.removeAttribute('aria-current'); });
+      chip.setAttribute('aria-current', 'true');
+      field.focus();
+      field.setSelectionRange(field.value.length, field.value.length);
+    });
+  });
+})();
+</script>
+</body>
+</html>

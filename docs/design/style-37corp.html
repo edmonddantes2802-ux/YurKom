@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Стиль 37 — Практика</title>
+<!--
+  АУДИТОРИЯ: крупный бизнес и госслужащие высокого ранга.
+
+  РЕШЕНИЕ: «Практика». Страница построена как раздел практик международной
+  юрфирмы, а не как лендинг: сплошной набор антиквой, узкая мера строки,
+  двухколоночная проза, ни одной карточки, ни одной кнопки-плиты, ни одного
+  восклицания. Обращение — строка в конце, как в письме.
+
+  ЧЕМ ОТЛИЧАЕТСЯ ОТ 34 ПРЕДЫДУЩИХ: там каждое направление подавалось как
+  товар с ценностным обещанием. Здесь направление подаётся как объём
+  практики — что именно ведётся и на какой стадии подключаемся. Эмоций
+  в тексте нет вообще; на этой аудитории они и не работают.
+
+  ДАЙЛЫ: variance 4, motion 2, density 6.
+  Из базы ui-ux-pro-max взято: стиль Trust & Authority, WCAG AAA как цель
+  по основному тексту, credentials на виду, «Avoid: outdated design».
+  Шрифт: база советует EB Garamond; Google Fonts запрещены, взят системный
+  аналог — Palatino Linotype / Book Antiqua.
+-->
+<style>
+:root{
+  --paper:#FBFAF7;
+  --ink:#14161A;
+  --soft:#54585F;
+  --rule:#DBD9D2;
+  --deep:#163E64;      /* тёмно-синий: единственный акцент, золота нет */
+  --on-deep:#FBFAF7;
+
+  --fs-xs:.75rem; --fs-sm:.875rem; --fs-base:1.0625rem; --fs-lg:1.1875rem;
+  --fs-h3:1.1875rem; --fs-h2:clamp(1.375rem,3vw,1.625rem);
+  --fs-h1:clamp(1.75rem,4.2vw,2.375rem);
+
+  --serif:'Palatino Linotype','Book Antiqua','URW Palladio L',Palatino,Georgia,serif;
+  --sans:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#131417;--ink:#EDECE7;--soft:#9CA0A6;--rule:#282A2E;
+    --deep:#8FB6DA;--on-deep:#131417}
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:var(--fs-base)/1.6 var(--serif);overflow-wrap:break-word}
+.wrap{max-width:66rem;margin-inline:auto;padding-inline:clamp(1.1rem,4vw,3rem)}
+:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+a{color:inherit}
+
+/* ── Колонтитул ───────────────────────────────────────────────────────── */
+.top{border-bottom:1px solid var(--ink)}
+.top-in{display:flex;align-items:baseline;justify-content:space-between;
+  gap:1rem;padding-block:.9rem}
+.brand{font:400 var(--fs-lg)/1.2 var(--serif);letter-spacing:.02em}
+.brand small{display:block;font:400 var(--fs-xs)/1.4 var(--sans);color:var(--soft);
+  letter-spacing:.05em;text-transform:uppercase;margin-top:.15rem}
+.top-tel{font:400 var(--fs-sm)/1 var(--sans);text-decoration:none;white-space:nowrap;
+  min-height:2.75rem;display:inline-flex;align-items:center;
+  border-bottom:1px solid var(--rule);transition:border-color 200ms ease}
+@media (hover:hover) and (pointer:fine){.top-tel:hover{border-color:var(--deep)}}
+
+/* ── Шапка раздела ────────────────────────────────────────────────────── */
+.mast{padding-block:clamp(2rem,5vw,3.5rem) clamp(1.5rem,3.5vw,2.25rem);
+  border-bottom:1px solid var(--rule)}
+h1{font:400 var(--fs-h1)/1.2 var(--serif);margin:0;max-width:24ch}
+.mast-sub{margin:1rem 0 0;font-size:var(--fs-lg);color:var(--soft);max-width:56ch}
+.creds{display:flex;flex-wrap:wrap;gap:.4rem 2.25rem;margin:1.5rem 0 0;padding:0;
+  list-style:none;font-family:var(--sans);font-size:var(--fs-sm)}
+.creds b{font-weight:600}
+.creds span{color:var(--soft)}
+.creds .fill{color:var(--soft);font-style:italic}
+
+/* ── Практики: двухколоночная проза ───────────────────────────────────── */
+.sec{padding-block:clamp(1.75rem,4vw,2.75rem);border-bottom:1px solid var(--rule)}
+.sec-h{display:grid;gap:.35rem;margin:0 0 1.5rem}
+@media (min-width:52rem){.sec-h{grid-template-columns:12rem 1fr;gap:2rem;
+  align-items:baseline}}
+.sec-h span{font:400 var(--fs-xs)/1.5 var(--sans);color:var(--soft);
+  letter-spacing:.14em;text-transform:uppercase}
+h2{font:400 var(--fs-h2)/1.25 var(--serif);margin:0;max-width:26ch}
+h3{font:600 var(--fs-h3)/1.35 var(--serif);margin:0}
+
+.pr{margin:0;padding:0;list-style:none}
+.pr > li{padding-block:1.15rem;border-top:1px solid var(--rule)}
+.pr > li:first-child{border-top:0}
+.pr-in{display:grid;gap:.3rem 2rem;text-decoration:none;color:inherit}
+@media (min-width:52rem){.pr-in{grid-template-columns:12rem 1fr}}
+.pr-tag{font:400 var(--fs-xs)/1.6 var(--sans);color:var(--soft);
+  letter-spacing:.05em;text-transform:uppercase}
+.pr-body p{margin:.3rem 0 0;color:var(--soft);max-width:58ch;font-size:var(--fs-sm)}
+@media (hover:hover) and (pointer:fine){.pr-in:hover h3{color:var(--deep)}}
+.pr-in h3{transition:color 200ms ease}
+
+/* Порядок ведения — как положения, в две колонки прозы */
+.cols{column-gap:3rem}
+@media (min-width:56rem){.cols{column-count:2}}
+.cl{break-inside:avoid;margin:0 0 1.35rem}
+.cl-lab{display:block;font:400 var(--fs-xs)/1.5 var(--sans);color:var(--deep);
+  letter-spacing:.12em;text-transform:uppercase;margin-bottom:.25rem}
+.cl p{margin:.3rem 0 0;color:var(--soft);font-size:var(--fs-sm)}
+
+.matters{margin:0;padding:0;list-style:none;display:grid;gap:.65rem}
+@media (min-width:56rem){.matters{grid-template-columns:1fr 1fr}}
+.slot{border:1px dashed var(--soft);padding:.85rem;color:var(--soft);
+  font:400 var(--fs-xs)/1.6 var(--sans);margin:0}
+.slot-photo{aspect-ratio:3/4;display:flex;align-items:flex-end}
+.proof{display:grid;gap:1.5rem}
+@media (min-width:56rem){.proof{grid-template-columns:minmax(0,13rem) 1fr;gap:3rem}}
+
+/* ── Обращение: как письмо, без плит ──────────────────────────────────── */
+.contact{padding-block:clamp(2rem,4.5vw,3rem)}
+.contact-grid{display:grid;gap:2rem}
+@media (min-width:56rem){.contact-grid{grid-template-columns:1fr 1fr;gap:3.5rem}}
+.prompt{margin:0 0 1.5rem;color:var(--soft);max-width:48ch;font-size:var(--fs-sm)}
+.field{display:block;margin-bottom:1.1rem}
+.field > span{display:block;font:400 var(--fs-xs)/1.5 var(--sans);color:var(--soft);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem}
+textarea,input[type=tel]{width:100%;display:block;background:transparent;color:var(--ink);
+  border:0;border-bottom:1px solid var(--soft);padding:.5rem 0;
+  font:400 var(--fs-base)/1.6 var(--serif);min-height:2.75rem;
+  transition:border-color 200ms ease}
+textarea{min-height:6.5rem;resize:vertical}
+textarea:focus,input[type=tel]:focus{border-bottom-color:var(--deep)}
+textarea::placeholder,input::placeholder{color:var(--soft);opacity:.75}
+.send{background:transparent;color:var(--deep);border:0;
+  border-bottom:1px solid var(--deep);padding:.5rem 0;cursor:pointer;
+  min-height:2.75rem;font:400 var(--fs-base)/1.6 var(--serif);
+  transition:color 200ms ease,border-color 200ms ease}
+@media (hover:hover) and (pointer:fine){
+  .send:hover{color:var(--ink);border-color:var(--ink)}
+}
+.note{margin:1rem 0 0;font-size:var(--fs-xs);color:var(--soft);font-family:var(--sans)}
+.card{border:1px solid var(--rule);padding:clamp(1rem,2.5vw,1.5rem)}
+.card dl{margin:0;display:grid;gap:.7rem}
+.card div{display:grid;gap:.1rem}
+.card dt{font:400 var(--fs-xs)/1.5 var(--sans);color:var(--soft);
+  letter-spacing:.08em;text-transform:uppercase}
+.card dd{margin:0;font:400 var(--fs-lg)/1.35 var(--serif)}
+.card a{text-decoration:none;min-height:2.75rem;display:inline-flex;align-items:center;
+  border-bottom:1px solid var(--rule);transition:border-color 200ms ease}
+@media (hover:hover) and (pointer:fine){.card a:hover{border-color:var(--deep)}}
+
+footer{border-top:1px solid var(--ink);padding-block:1.4rem 2rem;color:var(--soft);
+  font:400 var(--fs-xs)/1.6 var(--sans)}
+.f-in{display:flex;flex-wrap:wrap;gap:.4rem 2rem;justify-content:space-between}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">Митрагост<small>Юридическая антикризисная служба</small></div>
+    <a class="top-tel" href="tel:+79299922884">+7 929 992-28-84</a>
+  </div>
+</header>
+
+<main>
+  <section class="wrap mast">
+    <h1>Антикризисная юридическая защита бизнеса</h1>
+    <p class="mast-sub">Работаем с ситуациями, где счёт идёт на дни: блокировки счетов,
+      субсидиарная ответственность, налоговые споры, защита личных активов.</p>
+    <ul class="creds">
+      <li><b>Адвокат</b> <span>в кризисных делах</span></li>
+      <li><b>С 2007 года</b> <span>ведём практику</span></li>
+      <li><b>Москва</b> <span>и МО</span></li>
+      <li class="fill">{{ФАКТ: реестровый номер и палата}}</li>
+    </ul>
+  </section>
+
+  <section class="wrap sec">
+    <div class="sec-h"><span>Практики</span><h2>С чем к нам приходят</h2></div>
+    <ul class="pr">
+      <li><a class="pr-in" href="#contact">
+        <span class="pr-tag">Под ударом — оборотные деньги</span>
+        <div class="pr-body"><h3>Арест и блокировка счёта</h3>
+          <p>Платежи встали, деньги списывают, банк не объясняет причину.</p></div></a></li>
+      <li><a class="pr-in" href="#contact">
+        <span class="pr-tag">Под ударом — личное имущество</span>
+        <div class="pr-body"><h3>Субсидиарная ответственность</h3>
+          <p>Долги компании пытаются взыскать с директора или собственника лично.</p></div></a></li>
+      <li><a class="pr-in" href="#contact">
+        <span class="pr-tag">Под ударом — доначисления и пени</span>
+        <div class="pr-body"><h3>Налоговые споры и проверки</h3>
+          <p>Выездная проверка, требования, доначисления по итогам акта.</p></div></a></li>
+      <li><a class="pr-in" href="#contact">
+        <span class="pr-tag">Под ударом — личная свобода</span>
+        <div class="pr-body"><h3>Экономическая уголовка</h3>
+          <p>Мошенничество, злоупотребление, налоговые и должностные составы.</p></div></a></li>
+      <li><a class="pr-in" href="#contact">
+        <span class="pr-tag">Под ударом — контроль над компанией</span>
+        <div class="pr-body"><h3>Корпоративные споры</h3>
+          <p>Споры участников, защита доли и контроля, оспаривание решений.</p></div></a></li>
+      <li><a class="pr-in" href="#contact">
+        <span class="pr-tag">До кризиса — профилактика</span>
+        <div class="pr-body"><h3>Абонентское обслуживание</h3>
+          <p>Постоянный юрист на бизнесе: договоры, риски, проверки до проблем.</p></div></a></li>
+    </ul>
+  </section>
+
+  <section class="wrap sec">
+    <div class="sec-h"><span>Порядок</span><h2>Как устроена наша работа</h2></div>
+    <div class="cols">
+      <div class="cl"><span class="cl-lab">Сроки</span>
+        <h3>Смотрим документы в день обращения</h3>
+        <p>В кризисе решение нужно сегодня, а не после согласования регламентов.
+          Говорим, что делать в ближайшие часы, ещё до заключения договора.</p></div>
+      <div class="cl"><span class="cl-lab">Профиль</span>
+        <h3>Работаем там, где уже горит</h3>
+        <p>Не спокойное сопровождение, а дела, где наложен арест, подан иск,
+          назначена проверка или предъявлены требования лично к вам.</p></div>
+      <div class="cl"><span class="cl-lab">Активы</span>
+        <h3>Отделяем бизнес от личного имущества</h3>
+        <p>Выстраиваем защиту так, чтобы обязательства компании не дошли
+          до вашей квартиры, счетов и автомобиля.</p></div>
+      <div class="cl"><span class="cl-lab">Условия</span>
+        <h3>Стоимость и объём фиксируем до старта</h3>
+        <p>Вы понимаете, за что платите и какой исход реален. Без «оценим по ходу»
+          и открытых счётчиков.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <div class="sec-h"><span>Дела</span><h2>Как это работает на практике</h2></div>
+    <div class="proof">
+      <div>
+        <!-- TODO: портрет адвоката, 1200x1600 -->
+        <p class="slot slot-photo">{{ФОТО: адвокат, портрет 3:4}}</p>
+      </div>
+      <div>
+        <ul class="matters">
+          <li class="slot">{{КЕЙС: снятие ареста по обеспечительным мерам — основание,
+            что оспорили, срок}}</li>
+          <li class="slot">{{КЕЙС: арест счетов приставами — что удалось
+            (снятие/снижение объёма), срок}}</li>
+          <li class="slot">{{КЕЙС: направление, проблема, действие, результат, срок}}</li>
+          <li class="slot">{{ФАКТ: био — два-три предложения, без перечисления регалий}}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap contact" id="contact">
+    <div class="sec-h"><span>Обращение</span><h2>Опишите ситуацию</h2></div>
+    <div class="contact-grid">
+      <form action="#" method="post">
+        <p class="prompt">Опишите, что происходит. Если не знаете, к какому направлению
+          это относится, — просто расскажите своими словами.</p>
+        <label class="field">
+          <span>Ваша ситуация</span>
+          <textarea name="situation" required minlength="10"
+            placeholder="Например: пришло требование из налоговой на 6 млн, счёт заблокирован…"></textarea>
+        </label>
+        <label class="field">
+          <span>Телефон</span>
+          <input name="phone" type="tel" placeholder="+7 ___ ___-__-__">
+        </label>
+        <button class="send" type="submit">Отправить</button>
+        <p class="note">Реагируем в течение 30 минут</p>
+      </form>
+      <div class="card">
+        <dl>
+          <div><dt>Телефон</dt>
+            <dd><a href="tel:+79299922884">+7 929 992-28-84</a></dd></div>
+          <div><dt>Статус</dt><dd>Адвокат в кризисных делах</dd></div>
+          <div><dt>Практика с</dt><dd>2007 года</dd></div>
+          <div><dt>Юрисдикция</dt><dd>Москва и МО</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap f-in">
+    <span>Митрагост, юридическая антикризисная служба</span>
+    <span>Москва и МО</span>
+  </div>
+</footer>
+
+</body>
+</html>

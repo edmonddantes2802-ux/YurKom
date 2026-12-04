@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Стиль 16 — Лента</title>
+<!--
+  НАПРАВЛЕНИЕ: «Лента».
+  ХАРАКТЕР ВЗАИМОДЕЙСТВИЯ: толкать. Шесть направлений идут по горизонтали,
+  по одному на ширину телефона, и двигает их большой палец, а не глаз.
+  Край следующей карты всегда виден — это и есть приглашение к жесту.
+
+  ЕДИНСТВЕННЫЙ ОРКЕСТРОВАННЫЙ МОМЕНТ: плавный доезд ленты по якорной ссылке.
+  Последовательности при загрузке нет, раскрытий нет.
+
+  JS В ФАЙЛЕ НЕТ ВООБЩЕ. Лента — нативный scroll-snap. Вместо декоративных
+  точек шесть настоящих якорных ссылок 01…06: они работают без скрипта,
+  попадают в Tab, открываются в новой вкладке и дают ленте состояние
+  «активная карта» через :target и :has().
+-->
+<style>
+:root{
+  /* Палитра. */
+  --paper:#FFFDF9;  /* почти белый, фон */
+  --ink:#17150F;    /* текст */
+  --soft:#5E594C;   /* вторичный текст */
+  --edge:#E6DFCE;   /* грань карты */
+  --live:#4B2E83;   /* фиолетовый: активная карта и действие */
+
+  /* Модульная шкала 1.25. */
+  --fs-micro:.8rem;
+  --fs-body:1rem;
+  --fs-h3:1.25rem;
+  --fs-display:clamp(1.25rem,3.4vw,1.5625rem);
+  --fs-h2:clamp(1.5625rem,4.4vw,2.4414rem);
+  --fs-h1:clamp(1.9531rem,6.2vw,3.0518rem);
+
+  /* Узкий гротеск на заголовках — силуэт, которого нет у системного. */
+  --display:'Franklin Gothic Medium','Franklin Gothic','Arial Narrow',
+    'Helvetica Neue Condensed',system-ui,sans-serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+
+  --out:cubic-bezier(0.23,1,0.32,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:var(--fs-body)/1.6 var(--sans);overflow-wrap:break-word}
+.wrap{max-width:72rem;margin-inline:auto;padding-inline:clamp(1.1rem,4vw,3rem)}
+
+:focus-visible{outline:2px solid var(--live);outline-offset:3px;border-radius:2px}
+
+/* ── Шапка ────────────────────────────────────────────────────────────── */
+.top{border-bottom:1px solid var(--edge)}
+.top-in{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;align-items:baseline;
+  justify-content:space-between;padding-block:1.05rem}
+.brand{font:400 var(--fs-h3)/1.2 var(--display);letter-spacing:.01em;
+  text-transform:uppercase}
+.brand small{display:block;font:400 var(--fs-micro)/1.4 var(--sans);color:var(--soft);
+  letter-spacing:0;text-transform:none;margin-top:.2rem}
+.tel{color:var(--ink);text-decoration:none;font:500 var(--fs-body)/1.2 var(--sans);
+  border-bottom:1px solid var(--edge);padding-bottom:.15rem;
+  transition:color 140ms ease,border-color 140ms ease}
+@media (hover:hover) and (pointer:fine){
+  .tel:hover{color:var(--live);border-color:var(--live)}
+}
+
+/* ── Герой ────────────────────────────────────────────────────────────── */
+.hero{padding-block:clamp(2.2rem,6vw,3.6rem) clamp(1.6rem,4vw,2.2rem)}
+h1{font:400 var(--fs-h1)/1.05 var(--display);margin:0;max-width:20ch;
+  letter-spacing:-.01em;text-transform:uppercase}
+.slogan{font:400 var(--fs-display)/1.35 var(--sans);color:var(--live);
+  margin:1.1rem 0 0;max-width:26ch}
+.lede{margin:1rem 0 0;max-width:58ch;color:var(--soft)}
+
+/* ── Лента ────────────────────────────────────────────────────────────── */
+.rail-sec{padding-block:clamp(2rem,5vw,3rem) clamp(2.4rem,6vw,3.6rem)}
+h2{font:400 var(--fs-h2)/1.1 var(--display);margin:0 0 1.4rem;
+  text-transform:uppercase;letter-spacing:-.005em}
+.kicker{font:400 var(--fs-micro)/1.4 var(--sans);color:var(--soft);letter-spacing:.11em;
+  text-transform:uppercase;display:block;margin-bottom:.6rem}
+h3{font:400 var(--fs-h3)/1.2 var(--display);margin:0;text-transform:uppercase}
+
+.rail{display:grid;grid-auto-flow:column;
+  /* 86% ширины контейнера: край следующей карты остаётся на экране —
+     без этого лента выглядит как одна карточка и жест не читается.
+     Именно 86%, а НЕ minmax(0,86%): нулевой минимум разрешает трекам
+     ужаться, грид укладывает все шесть в видимую ширину, лента перестаёт
+     переполняться и жест исчезает вместе с прокруткой. */
+  grid-auto-columns:86%;
+  gap:.8rem;overflow-x:auto;overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory;scroll-padding-inline-start:0;
+  /* ОРКЕСТРОВАННЫЙ МОМЕНТ: доезд ленты по якорю. Единственное движение,
+     которое страница выполняет сама; снимается блоком reduced-motion ниже. */
+  scroll-behavior:smooth;
+  padding-block:.2rem;margin-block:-.2rem}
+@media (min-width:44rem){.rail{grid-auto-columns:42%}}
+@media (min-width:64rem){.rail{grid-auto-columns:31%}}
+
+.card{scroll-snap-align:start;scroll-margin-inline-start:0;
+  background:var(--paper);border:1px solid var(--edge);
+  border-inline-start:.25rem solid var(--edge);border-radius:.35rem;
+  padding:1.2rem 1.2rem 1.4rem;display:flex;flex-direction:column;
+  /* 200ms ease: смена цвета грани, а не появление объекта — ровная кривая. */
+  transition:border-color 200ms ease,background-color 200ms ease}
+.card:target{border-inline-start-color:var(--live);background:var(--edge)}
+.card-num{font:400 var(--fs-micro)/1.4 var(--sans);color:var(--soft);
+  letter-spacing:.1em;margin-bottom:.7rem}
+.card:target .card-num{color:var(--live)}
+.card-tag{display:block;font:400 var(--fs-micro)/1.4 var(--sans);color:var(--soft);
+  margin-top:.6rem}
+.card p{margin:.6rem 0 0;color:var(--soft)}
+.card-go{margin-top:auto;padding-top:1.1rem;align-self:start;
+  font:500 var(--fs-body)/1 var(--sans);color:var(--live);text-decoration:none;
+  border-bottom:1px solid var(--live);padding-bottom:.2rem;
+  transition:transform 130ms var(--out)}
+.card-go:active{transform:scale(.97)}
+
+.rail-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.1rem;padding:0;
+  list-style:none}
+.rail-nav a{display:inline-block;text-decoration:none;color:var(--soft);
+  border:1px solid var(--edge);border-radius:1.4rem;padding:.5rem .9rem;
+  font:400 var(--fs-micro)/1 var(--sans);letter-spacing:.08em;
+  transition:color 160ms ease,border-color 160ms ease,transform 130ms var(--out)}
+.rail-nav a:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){
+  .rail-nav a:hover{color:var(--ink);border-color:var(--ink)}
+}
+/* Активная точка ленты без единой строки JS: цель якоря известна документу. */
+body:has(#dir-1:target) .n1,body:has(#dir-2:target) .n2,
+body:has(#dir-3:target) .n3,body:has(#dir-4:target) .n4,
+body:has(#dir-5:target) .n5,body:has(#dir-6:target) .n6{
+  color:var(--paper);background:var(--live);border-color:var(--live)}
+
+/* ── Секции ───────────────────────────────────────────────────────────── */
+.sec{padding-block:clamp(2.4rem,6.5vw,4rem);border-top:1px solid var(--edge)}
+.trust{display:flex;flex-wrap:wrap;gap:1.7rem;list-style:none;margin:0;padding:0}
+.trust b{display:block;font:400 var(--fs-h3)/1.25 var(--display);text-transform:uppercase}
+.trust span{font:400 var(--fs-micro)/1.4 var(--sans);color:var(--soft)}
+
+.work{list-style:none;margin:0;padding:0;display:grid;gap:1.8rem}
+@media (min-width:48rem){.work{grid-template-columns:1fr 1fr;gap:2.3rem 3rem}}
+.work-tag{font:400 var(--fs-micro)/1.4 var(--sans);color:var(--soft);letter-spacing:.09em;
+  text-transform:uppercase;display:block;margin-bottom:.45rem}
+.work p{margin:.4rem 0 0;color:var(--soft);max-width:52ch}
+
+/* ── Форма ────────────────────────────────────────────────────────────── */
+.prompt{margin:0 0 1.3rem;color:var(--soft);max-width:56ch}
+.lb{display:block;font:400 var(--fs-micro)/1.4 var(--sans);color:var(--soft);
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:.45rem}
+textarea,input[type=tel]{width:100%;display:block;background:var(--paper);
+  color:var(--ink);border:1px solid var(--soft);border-radius:.25rem;
+  padding:.85rem .95rem;font:400 var(--fs-body)/1.5 var(--sans);
+  transition:border-color 160ms ease}
+textarea{min-height:8rem;resize:vertical}
+textarea:focus,input[type=tel]:focus{border-color:var(--live)}
+textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
+.form-grid{display:grid;gap:1.2rem;margin-top:1.2rem}
+@media (min-width:44rem){.form-grid{grid-template-columns:1fr 1fr;align-items:end}}
+.send{width:100%;border:1px solid var(--live);background:var(--live);color:var(--paper);
+  border-radius:.25rem;padding:1rem 1.4rem;cursor:pointer;
+  font:400 var(--fs-body)/1 var(--display);text-transform:uppercase;
+  letter-spacing:.04em;transition:transform 130ms var(--out)}
+.send:active{transform:scale(.97)}
+.note{margin:.9rem 0 0;font-size:var(--fs-micro);color:var(--soft)}
+
+/* ── Доказательство ───────────────────────────────────────────────────── */
+.proof{display:grid;gap:2rem}
+@media (min-width:48rem){.proof{grid-template-columns:minmax(0,17rem) 1fr;gap:3rem}}
+.ph{border:1px dashed var(--soft);border-radius:.3rem;padding:1rem;color:var(--soft);
+  font:400 var(--fs-micro)/1.55 var(--sans);margin:0}
+.ph-photo{aspect-ratio:3/4;display:flex;align-items:flex-end}
+.ph-fact{margin-top:1rem}
+.cases{display:grid;gap:1rem;margin:0;padding:0;list-style:none}
+.case{border:1px dashed var(--soft);border-radius:.3rem;padding:1.1rem;color:var(--soft);
+  font:400 var(--fs-micro)/1.6 var(--sans)}
+.proof h3{margin-bottom:.9rem}
+
+footer{border-top:1px solid var(--edge);padding-block:2.1rem 2.8rem;color:var(--soft);
+  font-size:var(--fs-micro)}
+.f-in{display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:space-between}
+footer a{color:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">Митрагост<small>Юридическая антикризисная служба</small></div>
+    <a class="tel" href="tel:+79299922884">+7 929 992-28-84</a>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <h1>Антикризисная юридическая защита бизнеса</h1>
+    <p class="slogan">Защита, когда всё против вас</p>
+    <p class="lede">Работаем с ситуациями, где счёт идёт на дни: блокировки счетов,
+      субсидиарная ответственность, налоговые споры, защита личных активов.</p>
+  </section>
+
+  <section class="wrap rail-sec" aria-labelledby="dirs-h">
+    <span class="kicker">Направления</span>
+    <h2 id="dirs-h">С чем к нам приходят</h2>
+
+    <div class="rail" tabindex="0" role="group" aria-label="Направления, лента">
+      <article class="card" id="dir-1">
+        <span class="card-num">01</span>
+        <h3>Субсидиарная ответственность</h3>
+        <span class="card-tag">Под ударом — личное имущество</span>
+        <p>Долги компании пытаются взыскать с директора или собственника лично.</p>
+        <a class="card-go" href="#lead">Описать ситуацию</a>
+      </article>
+      <article class="card" id="dir-2">
+        <span class="card-num">02</span>
+        <h3>Арест и блокировка счёта</h3>
+        <span class="card-tag">Под ударом — оборотные деньги</span>
+        <p>Платежи встали, деньги списывают, банк не объясняет причину.</p>
+        <a class="card-go" href="#lead">Описать ситуацию</a>
+      </article>
+      <article class="card" id="dir-3">
+        <span class="card-num">03</span>
+        <h3>Налоговые споры и проверки</h3>
+        <span class="card-tag">Под ударом — доначисления и пени</span>
+        <p>Выездная проверка, требования, доначисления по итогам акта.</p>
+        <a class="card-go" href="#lead">Описать ситуацию</a>
+      </article>
+      <article class="card" id="dir-4">
+        <span class="card-num">04</span>
+        <h3>Экономическая уголовка</h3>
+        <span class="card-tag">Под ударом — личная свобода</span>
+        <p>Мошенничество, злоупотребление, налоговые и должностные составы.</p>
+        <a class="card-go" href="#lead">Описать ситуацию</a>
+      </article>
+      <article class="card" id="dir-5">
+        <span class="card-num">05</span>
+        <h3>Корпоративные споры</h3>
+        <span class="card-tag">Под ударом — контроль над компанией</span>
+        <p>Споры участников, защита доли и контроля, оспаривание решений.</p>
+        <a class="card-go" href="#lead">Описать ситуацию</a>
+      </article>
+      <article class="card" id="dir-6">
+        <span class="card-num">06</span>
+        <h3>Абонентское обслуживание</h3>
+        <span class="card-tag">До кризиса — профилактика</span>
+        <p>Постоянный юрист на бизнесе: договоры, риски, проверки до проблем.</p>
+        <a class="card-go" href="#lead">Описать ситуацию</a>
+      </article>
+    </div>
+
+    <ul class="rail-nav">
+      <li><a class="n1" href="#dir-1">01</a></li>
+      <li><a class="n2" href="#dir-2">02</a></li>
+      <li><a class="n3" href="#dir-3">03</a></li>
+      <li><a class="n4" href="#dir-4">04</a></li>
+      <li><a class="n5" href="#dir-5">05</a></li>
+      <li><a class="n6" href="#dir-6">06</a></li>
+    </ul>
+  </section>
+
+  <section class="wrap sec">
+    <ul class="trust">
+      <li><b>С 2007 года</b><span>ведём практику</span></li>
+      <li><b>Адвокат</b><span>в кризисных делах</span></li>
+      <li><b>Москва</b><span>и МО</span></li>
+    </ul>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Почему мы</span>
+    <h2>Как устроена наша работа</h2>
+    <ul class="work">
+      <li><span class="work-tag">Сроки</span><h3>Смотрим документы в день обращения</h3>
+        <p>В кризисе решение нужно сегодня, а не после согласования регламентов. Говорим,
+          что делать в ближайшие часы, ещё до заключения договора.</p></li>
+      <li><span class="work-tag">Профиль</span><h3>Работаем там, где уже горит</h3>
+        <p>Не спокойное сопровождение, а дела, где наложен арест, подан иск, назначена
+          проверка или предъявлены требования лично к вам.</p></li>
+      <li><span class="work-tag">Активы</span><h3>Отделяем бизнес от личного имущества</h3>
+        <p>Выстраиваем защиту так, чтобы обязательства компании не дошли до вашей квартиры,
+          счетов и автомобиля.</p></li>
+      <li><span class="work-tag">Условия</span><h3>Стоимость и объём фиксируем до старта</h3>
+        <p>Вы понимаете, за что платите и какой исход реален. Без «оценим по ходу»
+          и открытых счётчиков.</p></li>
+    </ul>
+  </section>
+
+  <section class="wrap sec" id="lead">
+    <h2>Опишите ситуацию</h2>
+    <p class="prompt">Опишите, что происходит. Если не знаете, к какому направлению это
+      относится, — просто расскажите своими словами.</p>
+    <form action="#" method="post">
+      <div>
+        <label class="lb" for="situation">Ваша ситуация</label>
+        <textarea id="situation" name="situation" required minlength="10"
+          placeholder="Например: пришло требование из налоговой на 6 млн, счёт заблокирован…"></textarea>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label class="lb" for="phone">Телефон</label>
+          <input id="phone" name="phone" type="tel" placeholder="+7 ___ ___-__-__">
+        </div>
+        <div><button class="send" type="submit">Отправить</button></div>
+      </div>
+      <p class="note">Реагируем в течение 30 минут</p>
+    </form>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Кейсы</span>
+    <h2>Как это работает на практике</h2>
+    <div class="proof">
+      <div>
+        <h3>Кто ведёт дела</h3>
+        <div class="ph ph-photo">{{ФОТО: адвокат, портрет 3:4}}</div>
+        <p class="ph ph-fact">{{ФАКТ: ФИО полностью, статус в реестре, номер и палата, био}}</p>
+      </div>
+      <div>
+        <h3>Результаты дел</h3>
+        <ul class="cases">
+          <li class="case">{{КЕЙС: снятие ареста по обеспечительным мерам — основание,
+            что оспорили, срок}}</li>
+          <li class="case">{{КЕЙС: арест счетов приставами — что удалось
+            (снятие/снижение объёма), срок}}</li>
+          <li class="case">{{КЕЙС: направление, проблема, действие, результат, срок}}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap f-in">
+    <span>Митрагост — юридическая антикризисная служба</span>
+    <span>Москва и МО · <a href="tel:+79299922884">+7 929 992-28-84</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

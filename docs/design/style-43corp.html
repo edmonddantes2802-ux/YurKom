@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Стиль 43 — Стадии</title>
+<!--
+  АУДИТОРИЯ: крупный бизнес и госслужащие высокого ранга.
+
+  СТИЛЬ ИЗ БАЗЫ ui-ux-pro-max: Trust & Authority —
+  «Certificates/badges displayed, expert credentials, case studies with
+  metrics», Best For: «financial services, enterprise software, premium,
+  LEGAL SERVICES». WCAG AAA по описанию стиля.
+
+  РЕШЕНИЕ: «Стадии». Единственный вопрос, который на самом деле задаёт
+  человек этого уровня: НА КАКОЙ СТАДИИ ЕЩЁ НЕ ПОЗДНО. Позвоночник страницы —
+  шесть строк «пока это возможно / когда станет поздно», и каждая построена
+  на поле urgency из content/landings.ts, дословно. Ни один из 39 предыдущих
+  макетов не использовал urgency вообще: оно лежало в конфиге неиспользованным.
+
+  ЧТО ЭТО МЕНЯЕТ: направление перестаёт быть услугой и становится окном
+  возможности с закрывающимся сроком. Это довод, а не обещание.
+
+  ТОКЕНЫ: трёхслойная архитектура из скилла design-system.
+  ДВИЖЕНИЯ НЕТ. Скрипта нет.
+-->
+<style>
+:root{
+  /* ═══ СЛОЙ 1 — ПРИМИТИВЫ ════════════════════════════════════════════ */
+  --stone-50:#F7F7F5;
+  --stone-100:#EDEDE9;
+  --stone-300:#D5D5CE;
+  --stone-600:#5B5B54;
+  --stone-900:#191A17;
+  --teal-800:#14504A;
+  --teal-100:#DDEBE8;
+  --teal-300:#7FBFB5;
+  --clay-700:#8A3B22;
+  --clay-300:#D99678;
+
+  --space-1:.25rem; --space-2:.5rem; --space-3:.75rem; --space-4:1rem;
+  --space-5:1.25rem; --space-6:1.5rem; --space-8:2rem; --space-10:2.5rem;
+
+  --text-xs:.8125rem; --text-sm:.9375rem; --text-base:1.0625rem;
+  --text-lg:1.25rem; --text-xl:1.5625rem; --text-2xl:2.125rem;
+
+  --radius-sm:.25rem;
+  --rule-thin:1px; --rule-thick:3px;
+
+  --font-serif:Cambria,Constantia,Georgia,'Times New Roman',serif;
+  --font-ui:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;
+
+  /* ═══ СЛОЙ 2 — СЕМАНТИКА ════════════════════════════════════════════ */
+  --color-background:var(--stone-50);
+  --color-surface:#FFFFFF;
+  --color-foreground:var(--stone-900);
+  --color-muted:var(--stone-600);
+  --color-line:var(--stone-300);
+  --color-open:var(--teal-800);        /* пока возможно */
+  --color-open-soft:var(--teal-100);
+  --color-closing:var(--clay-700);     /* когда станет поздно */
+  --color-on-open:var(--stone-50);
+
+  --spacing-section:var(--space-10);
+  --spacing-block:var(--space-6);
+
+  /* ═══ СЛОЙ 3 — КОМПОНЕНТНЫЕ ═════════════════════════════════════════ */
+  --tap-min:2.75rem;
+  --stage-rule:var(--rule-thick);
+  --btn-bg:var(--color-open);
+  --btn-fg:var(--color-on-open);
+  --card-pad:var(--space-5);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --color-background:#131412;
+    --color-surface:#1A1B18;
+    --color-foreground:#EFEFEA;
+    --color-muted:#A3A39B;
+    --color-line:#2C2E29;
+    --color-open:var(--teal-300);
+    --color-open-soft:#17322E;
+    --color-closing:var(--clay-300);
+    --color-on-open:#131412;
+  }
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--color-background);color:var(--color-foreground);
+  font:var(--text-base)/1.6 var(--font-ui);overflow-wrap:break-word}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--color-open);outline-offset:2px}
+.wrap{max-width:70rem;margin-inline:auto;padding-inline:var(--space-4)}
+@media (min-width:48rem){.wrap{padding-inline:var(--space-8)}}
+
+.top{background:var(--color-surface);border-bottom:var(--rule-thin) solid var(--color-line)}
+.top-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:var(--space-3);padding-block:var(--space-3);min-height:var(--tap-min)}
+.brand{font:400 var(--text-lg)/1.2 var(--font-serif)}
+.brand small{display:block;font:400 var(--text-xs)/1.4 var(--font-ui);
+  color:var(--color-muted);letter-spacing:.04em;text-transform:uppercase;
+  margin-top:var(--space-1)}
+.top-tel{font:600 var(--text-base)/1 var(--font-ui);text-decoration:none;
+  white-space:nowrap;min-height:var(--tap-min);display:inline-flex;
+  align-items:center;transition:color 200ms ease}
+@media (hover:hover) and (pointer:fine){.top-tel:hover{color:var(--color-open)}}
+
+/* ── Первый экран ─────────────────────────────────────────────────────── */
+.head{padding-block:var(--spacing-section) var(--spacing-block)}
+h1{font:400 var(--text-2xl)/1.18 var(--font-serif);margin:0;max-width:22ch}
+.sub{margin:var(--space-4) 0 0;color:var(--color-muted);max-width:54ch;
+  font-size:var(--text-sm)}
+.creds{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-6);
+  margin:var(--space-5) 0 0;padding:0;list-style:none;font-size:var(--text-sm)}
+.creds b{font-weight:600}
+.creds span{color:var(--color-muted)}
+.creds .fill{color:var(--color-muted);font-style:italic}
+.acts{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-5)}
+.btn{display:inline-flex;align-items:center;justify-content:center;
+  min-height:var(--tap-min);padding:var(--space-3) var(--space-6);
+  background:var(--btn-bg);color:var(--btn-fg);border:var(--rule-thin) solid var(--btn-bg);
+  border-radius:var(--radius-sm);font:600 var(--text-sm)/1 var(--font-ui);
+  text-decoration:none;cursor:pointer;transition:opacity 200ms ease}
+.btn--ghost{--btn-bg:transparent;--btn-fg:var(--color-foreground);
+  border-color:var(--color-foreground)}
+@media (hover:hover) and (pointer:fine){.btn:hover{opacity:.86}}
+
+/* ── Стадии: позвоночник страницы ─────────────────────────────────────── */
+.stages{padding-block:var(--spacing-block)}
+.stages-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2) var(--space-4);
+  margin:0 0 var(--spacing-block)}
+.stages-h h2{margin:0;font:400 var(--text-xl)/1.25 var(--font-serif)}
+.stages-h span{font-size:var(--text-xs);color:var(--color-muted);
+  letter-spacing:.1em;text-transform:uppercase}
+.stage{margin:0;padding:0;list-style:none;display:grid;gap:var(--space-3)}
+.stage > li{background:var(--color-surface);
+  border:var(--rule-thin) solid var(--color-line);
+  border-left:var(--stage-rule) solid var(--color-open);
+  border-radius:var(--radius-sm)}
+.stage a{display:grid;gap:var(--space-2) var(--space-5);
+  padding:var(--card-pad);text-decoration:none;color:inherit;
+  transition:background-color 200ms ease}
+@media (min-width:56rem){.stage a{grid-template-columns:15rem 1fr}}
+@media (hover:hover) and (pointer:fine){
+  .stage a:hover{background:var(--color-open-soft)}
+}
+h3{font:600 var(--text-lg)/1.3 var(--font-ui);margin:0}
+.s-tag{display:block;font-size:var(--text-xs);color:var(--color-muted);
+  margin-top:var(--space-1)}
+.s-when{margin:0;font-size:var(--text-sm)}
+.s-when b{display:block;font:600 var(--text-xs)/1.4 var(--font-ui);
+  color:var(--color-closing);letter-spacing:.08em;text-transform:uppercase;
+  margin-bottom:var(--space-1)}
+.s-when span{color:var(--color-muted)}
+
+/* ── Секции ───────────────────────────────────────────────────────────── */
+.sec{padding-block:var(--spacing-block);border-top:var(--rule-thin) solid var(--color-line)}
+h2{font:400 var(--text-xl)/1.25 var(--font-serif);margin:0 0 var(--spacing-block)}
+.order{margin:0;padding:0;list-style:none;display:grid;gap:var(--space-4)}
+@media (min-width:52rem){.order{grid-template-columns:1fr 1fr;gap:var(--space-6)}}
+.o-lab{display:block;font:600 var(--text-xs)/1.4 var(--font-ui);color:var(--color-open);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:var(--space-1)}
+.order p{margin:var(--space-2) 0 0;color:var(--color-muted);font-size:var(--text-sm)}
+
+.slot{border:var(--rule-thin) dashed var(--color-muted);background:var(--color-surface);
+  border-radius:var(--radius-sm);padding:var(--space-3);color:var(--color-muted);
+  font-size:var(--text-xs);margin:0}
+.slot--photo{aspect-ratio:3/4;display:flex;align-items:flex-end}
+.proof{display:grid;gap:var(--space-4)}
+@media (min-width:52rem){.proof{grid-template-columns:minmax(0,14rem) 1fr;gap:var(--space-8)}}
+.matters{margin:0;padding:0;list-style:none;display:grid;gap:var(--space-2)}
+
+.form-grid{display:grid;gap:var(--space-5)}
+@media (min-width:52rem){.form-grid{grid-template-columns:1fr 1fr;gap:var(--space-8)}}
+.prompt{margin:0 0 var(--space-5);color:var(--color-muted);max-width:48ch;
+  font-size:var(--text-sm)}
+.field{display:block;margin-bottom:var(--space-4)}
+.field > span{display:block;font:600 var(--text-xs)/1.4 var(--font-ui);
+  color:var(--color-muted);letter-spacing:.08em;text-transform:uppercase;
+  margin-bottom:var(--space-2)}
+textarea,input[type=tel]{width:100%;display:block;background:var(--color-surface);
+  color:var(--color-foreground);border:var(--rule-thin) solid var(--color-muted);
+  border-radius:var(--radius-sm);padding:var(--space-3);
+  font:400 var(--text-base)/1.55 var(--font-ui);min-height:var(--tap-min);
+  transition:border-color 200ms ease}
+textarea{min-height:7.5rem;resize:vertical}
+textarea:focus,input[type=tel]:focus{border-color:var(--color-open)}
+textarea::placeholder,input::placeholder{color:var(--color-muted);opacity:1}
+.note{margin:var(--space-4) 0 0;font-size:var(--text-xs);color:var(--color-muted)}
+
+footer{border-top:var(--rule-thin) solid var(--color-line);
+  padding-block:var(--space-5) var(--space-8);color:var(--color-muted);
+  font-size:var(--text-xs)}
+.f-in{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-8);
+  justify-content:space-between}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">Митрагост<small>Юридическая антикризисная служба</small></div>
+    <a class="top-tel" href="tel:+79299922884">+7 929 992-28-84</a>
+  </div>
+</header>
+
+<main>
+  <section class="wrap head">
+    <h1>Антикризисная юридическая защита бизнеса</h1>
+    <p class="sub">Работаем с ситуациями, где счёт идёт на дни: блокировки счетов,
+      субсидиарная ответственность, налоговые споры, защита личных активов.</p>
+    <ul class="creds">
+      <li><b>Адвокат</b> <span>в кризисных делах</span></li>
+      <li><b>С 2007 года</b> <span>ведём практику</span></li>
+      <li><b>Москва</b> <span>и МО</span></li>
+      <li class="fill">{{ФАКТ: реестровый номер и палата}}</li>
+    </ul>
+    <div class="acts">
+      <a class="btn" href="tel:+79299922884">Позвонить</a>
+      <a class="btn btn--ghost" href="#lead">Описать ситуацию</a>
+    </div>
+  </section>
+
+  <section class="wrap stages">
+    <div class="stages-h">
+      <h2>С чем к нам приходят</h2>
+      <span>Пока это ещё возможно</span>
+    </div>
+    <ul class="stage">
+      <li><a href="#lead">
+        <div><h3>Арест и блокировка счёта</h3>
+          <span class="s-tag">Под ударом — оборотные деньги</span></div>
+        <p class="s-when"><b>Что меняется со временем</b>
+          <span>Каждый день ареста — сорванные платежи и уходящие контрагенты</span></p></a></li>
+      <li><a href="#lead">
+        <div><h3>Экономическая уголовка</h3>
+          <span class="s-tag">Под ударом — личная свобода</span></div>
+        <p class="s-when"><b>Что меняется со временем</b>
+          <span>Позиция защиты закладывается на первом допросе — до него менять
+            её сложнее всего</span></p></a></li>
+      <li><a href="#lead">
+        <div><h3>Налоговые споры и проверки</h3>
+          <span class="s-tag">Под ударом — доначисления и пени</span></div>
+        <p class="s-when"><b>Что меняется со временем</b>
+          <span>Возражения и жалобы связаны жёсткими сроками — упущенный срок
+            сужает защиту</span></p></a></li>
+      <li><a href="#lead">
+        <div><h3>Субсидиарная ответственность</h3>
+          <span class="s-tag">Под ударом — личное имущество</span></div>
+        <p class="s-when"><b>Что меняется со временем</b>
+          <span>Чем раньше выстроена защита, тем больше шансов сохранить активы</span></p></a></li>
+      <li><a href="#lead">
+        <div><h3>Корпоративные споры</h3>
+          <span class="s-tag">Под ударом — контроль над компанией</span></div>
+        <p class="s-when"><b>Что меняется со временем</b>
+          <span>Пока конфликт не оформлен процессуально, оппонент успевает вывести
+            активы и контроль</span></p></a></li>
+      <li><a href="#lead">
+        <div><h3>Абонентское обслуживание</h3>
+          <span class="s-tag">До кризиса — профилактика</span></div>
+        <p class="s-when"><b>Что меняется со временем</b>
+          <span>Предотвращённый спор дешевле выигранного — профилактика вместо
+            тушения пожара</span></p></a></li>
+    </ul>
+  </section>
+
+  <section class="wrap sec">
+    <h2>Как устроена наша работа</h2>
+    <ul class="order">
+      <li><span class="o-lab">Сроки</span><h3>Смотрим документы в день обращения</h3>
+        <p>В кризисе решение нужно сегодня, а не после согласования регламентов.
+          Говорим, что делать в ближайшие часы, ещё до заключения договора.</p></li>
+      <li><span class="o-lab">Профиль</span><h3>Работаем там, где уже горит</h3>
+        <p>Не спокойное сопровождение, а дела, где наложен арест, подан иск,
+          назначена проверка или предъявлены требования лично к вам.</p></li>
+      <li><span class="o-lab">Активы</span><h3>Отделяем бизнес от личного имущества</h3>
+        <p>Выстраиваем защиту так, чтобы обязательства компании не дошли
+          до вашей квартиры, счетов и автомобиля.</p></li>
+      <li><span class="o-lab">Условия</span><h3>Стоимость и объём фиксируем до старта</h3>
+        <p>Вы понимаете, за что платите и какой исход реален. Без «оценим по ходу»
+          и открытых счётчиков.</p></li>
+    </ul>
+  </section>
+
+  <section class="wrap sec">
+    <h2>Как это работает на практике</h2>
+    <div class="proof">
+      <div>
+        <!-- TODO: портрет адвоката, 1200x1600 -->
+        <p class="slot slot--photo">{{ФОТО: адвокат, портрет 3:4}}</p>
+      </div>
+      <div>
+        <ul class="matters">
+          <li class="slot">{{КЕЙС: снятие ареста по обеспечительным мерам — основание,
+            что оспорили, срок}}</li>
+          <li class="slot">{{КЕЙС: арест счетов приставами — что удалось
+            (снятие/снижение объёма), срок}}</li>
+          <li class="slot">{{КЕЙС: направление, проблема, действие, результат, срок}}</li>
+          <li class="slot">{{ФАКТ: ФИО, статус в реестре, номер и палата, био}}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="lead">
+    <h2>Опишите ситуацию</h2>
+    <div class="form-grid">
+      <form action="#" method="post">
+        <p class="prompt">Опишите, что происходит. Если не знаете, к какому направлению
+          это относится, — просто расскажите своими словами.</p>
+        <label class="field">
+          <span>Ваша ситуация</span>
+          <textarea name="situation" required minlength="10"
+            placeholder="Например: пришло требование из налоговой на 6 млн, счёт заблокирован…"></textarea>
+        </label>
+        <label class="field">
+          <span>Телефон</span>
+          <input name="phone" type="tel" placeholder="+7 ___ ___-__-__">
+        </label>
+        <button class="btn" type="submit">Отправить</button>
+        <p class="note">Реагируем в течение 30 минут</p>
+      </form>
+      <div>
+        <p class="s-when"><b>Слоган</b><span>Защита, когда всё против вас</span></p>
+        <p class="note">Смотрим документы в день обращения. Говорим, что делать
+          в ближайшие часы, ещё до заключения договора.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap f-in">
+    <span>Митрагост, юридическая антикризисная служба</span>
+    <span>Москва и МО</span>
+  </div>
+</footer>
+
+</body>
+</html>

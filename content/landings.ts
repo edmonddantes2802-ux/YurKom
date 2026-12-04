@@ -94,7 +94,7 @@ export const landings: Record<string, Landing> = {
       { label: 'Банк 115-ФЗ', prefix: 'Банк заблокировал по 115-ФЗ: ' },
     ],
     qualifierPlaceholder: 'Например: вчера банк заблокировал расчётный счёт…',
-    qualifierNote: 'Реагируем в течение 30 минут — при аресте каждый день на счету',
+    qualifierNote: 'Реагируем в течение 30 минут в рабочее время — при аресте каждый день на счету',
     offerRailText: 'Опишите, что произошло. Разберём основания ареста и вернём план действий.',
     related: ['nalogovye-spory', 'subsidiarnaya-otvetstvennost', 'abonentskoe-obsluzhivanie'],
   },
@@ -328,7 +328,11 @@ export const landings: Record<string, Landing> = {
       'Например: партнёр с долей 50% заключает сделки в обход меня и готовит вывод активов…',
     qualifierNote: 'Чем раньше зафиксирована позиция, тем меньше оппонент успеет вывести',
     offerRailText: 'Опишите суть конфликта. Оценим расстановку сил и предложим стратегию.',
-    related: ['subsidiarnaya-otvetstvennost', 'ekonomicheskaya-ugolovka', 'abonentskoe-obsluzhivanie'],
+    related: [
+      'subsidiarnaya-otvetstvennost',
+      'ekonomicheskaya-ugolovka',
+      'abonentskoe-obsluzhivanie',
+    ],
   },
 
   'abonentskoe-obsluzhivanie': {

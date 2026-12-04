@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Митрагост — антикризисная юридическая защита бизнеса</title>
+<!--
+  07 — ПРИБОР. Плотный информационный макет: серый фон приложения, белые
+  панели, видимая сетка, настоящие таблицы. Ощущение работающего инструмента,
+  а не буклета. Ни одной антиквы, ни одного волосяного разделителя как
+  единственного средства разметки — граница здесь несёт смысл ячейки.
+  Заглушка под кейсы — пустая таблица результатов с готовыми колонками:
+  честный пустой стейт инструмента вместо пунктирного прямоугольника.
+-->
+<style>
+/* ==========================================================================
+   ТОКЕНЫ
+   ========================================================================== */
+:root{
+  --console:#E8EBEA;  /* фон приложения */
+  --panel:#FFFFFF;    /* панели и тело таблиц */
+  --rule:#C9D1D3;     /* сетка */
+  --type:#131A1D;     /* текст */
+  --dim:#4B585E;      /* вторичный текст и подписи ячеек */
+  --hot:#B4231C;      /* колонка промедления, критичные значения */
+
+  --f-ui:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --f-num:ui-monospace,'Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
+
+  --wrap:86rem;
+  --gutter:clamp(.85rem,2.5vw,2rem);
+  --step:clamp(2.25rem,5vw,3.5rem);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--console);color:var(--type);
+  font-family:var(--f-ui);font-size:.95rem;line-height:1.5;
+  overflow-wrap:break-word;
+}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+
+.wrap{width:100%;max-width:var(--wrap);margin-inline:auto;padding-inline:var(--gutter)}
+h1,h2,h3{font-family:var(--f-ui);font-weight:600;line-height:1.15;letter-spacing:-.015em}
+h1{font-size:clamp(1.5rem,3.6vw,2.35rem)}
+h2{font-size:clamp(1.05rem,2vw,1.35rem);text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+h3{font-size:1rem;font-weight:600;letter-spacing:0}
+p{max-width:70ch}
+code{font-family:var(--f-num);font-size:.92em}
+
+/* ==========================================================================
+   ПОЛОСА СОСТОЯНИЯ — как строка статуса в рабочей программе
+   ========================================================================== */
+.bar{background:var(--type);color:var(--panel)}
+.bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1.5rem;padding-block:.55rem;
+  font-family:var(--f-num);font-size:.8rem;letter-spacing:.04em}
+.bar b{font-family:var(--f-ui);font-weight:700;font-size:.95rem;letter-spacing:-.01em}
+.bar a{text-decoration:none;border-bottom:1px solid var(--dim)}
+.bar a:hover{border-bottom-color:var(--panel)}
+.bar-r{margin-inline-start:auto}
+
+/* ==========================================================================
+   ШАПКА-СВОДКА: заголовок и три показателя как поля прибора
+   ========================================================================== */
+.head{padding-block:var(--step)}
+.head-grid{display:grid;gap:1.25rem}
+@media (min-width:60rem){.head-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:2.5rem;align-items:start}}
+.head p{color:var(--dim);margin-top:.6rem}
+.head .slogan{color:var(--type);font-weight:600;margin-top:.35rem}
+
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--rule);background:var(--panel)}
+.readouts div{padding:.7rem .8rem;border-right:1px solid var(--rule)}
+.readouts div:last-child{border-right:0}
+.readouts dt{font-family:var(--f-num);font-size:.68rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--dim)}
+.readouts dd{font-weight:600;font-size:1.02rem;margin-top:.2rem}
+
+/* ==========================================================================
+   ТАБЛИЦЫ — главный объект макета
+   ========================================================================== */
+.sec{padding-bottom:var(--step)}
+.sec-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 1rem;margin-bottom:.7rem}
+.sec-h .hint{font-family:var(--f-num);font-size:.72rem;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--dim)}
+
+.tbl{width:100%;border-collapse:collapse;background:var(--panel);
+  border:1px solid var(--rule);font-size:.92rem}
+.tbl th,.tbl td{border:1px solid var(--rule);padding:.6rem .7rem;text-align:left;vertical-align:top}
+.tbl thead th{
+  position:sticky;top:0;z-index:5;background:var(--type);color:var(--panel);
+  font-family:var(--f-num);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+  font-weight:400;white-space:nowrap;
+}
+.tbl tbody tr:nth-child(4n+3){background:var(--console)}
+.tbl .c-hot{color:var(--hot)}
+.pick{display:block;font-weight:600;cursor:pointer}
+.pick:hover{color:var(--hot)}
+.row-note{font-family:var(--f-num);font-size:.7rem;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--dim);display:block;margin-top:.25rem}
+
+.tbl tr.det{display:none}
+.det td{background:var(--console);border-top:2px solid var(--type)}
+.det-grid{display:grid;gap:.6rem}
+@media (min-width:52rem){.det-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:2rem}}
+.det p{color:var(--dim);max-width:60ch}
+.go{display:inline-block;margin-top:.5rem;font-weight:600;font-size:.9rem;
+  text-decoration:none;color:var(--panel);background:var(--hot);padding:.45rem .75rem}
+.go:hover{background:var(--type)}
+
+.picker>input{position:absolute;opacity:0;pointer-events:none}
+#r1:checked~.tw #d1,#r2:checked~.tw #d2,#r3:checked~.tw #d3,
+#r4:checked~.tw #d4,#r5:checked~.tw #d5,#r6:checked~.tw #d6{display:table-row}
+#r1:checked~.tw [for="r1"],#r2:checked~.tw [for="r2"],#r3:checked~.tw [for="r3"],
+#r4:checked~.tw [for="r4"],#r5:checked~.tw [for="r5"],#r6:checked~.tw [for="r6"]{color:var(--hot)}
+#r1:focus-visible~.tw [for="r1"],#r2:focus-visible~.tw [for="r2"],#r3:focus-visible~.tw [for="r3"],
+#r4:focus-visible~.tw [for="r4"],#r5:focus-visible~.tw [for="r5"],#r6:focus-visible~.tw [for="r6"]{
+  outline:3px solid var(--hot);outline-offset:2px}
+
+/* Узкий экран: шапка прячется, каждая ячейка называет себя сама. Таблица
+   не уезжает вбок — она разворачивается в записи. */
+@media (max-width:47.99rem){
+  .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl thead{position:absolute;left:-9999em}
+  .tbl{border:0;background:transparent}
+  .tbl tbody tr{background:var(--panel);border:1px solid var(--rule);margin-bottom:.6rem}
+  .tbl tbody tr:nth-child(4n+3){background:var(--panel)}
+  .tbl td{border:0;border-bottom:1px solid var(--rule);padding:.55rem .7rem}
+  .tbl tr td:last-child{border-bottom:0}
+  .tbl td::before{content:attr(data-label);display:block;font-family:var(--f-num);
+    font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:.2rem}
+  .tbl td[data-label="Что делаем"]{display:none}
+  .det td::before{content:none}
+  .det td{border-top:2px solid var(--type)}
+  /* На узком экране строка-деталь раскладывается блоком, а не строкой таблицы. */
+  #r1:checked~.tw #d1,#r2:checked~.tw #d2,#r3:checked~.tw #d3,
+  #r4:checked~.tw #d4,#r5:checked~.tw #d5,#r6:checked~.tw #d6{display:block}
+}
+
+/* ==========================================================================
+   БЛАНК ЗАЯВКИ
+   ========================================================================== */
+.form-panel{background:var(--panel);border:1px solid var(--rule);padding:clamp(.9rem,2vw,1.5rem)}
+.form-grid{display:grid;gap:1.5rem}
+@media (min-width:60rem){.form-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:2.5rem;align-items:start}}
+.form-grid>div p{color:var(--dim)}
+.lab{display:block;font-family:var(--f-num);font-size:.68rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--dim);margin:1rem 0 .35rem}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.chip{font-size:.88rem;text-decoration:none;padding:.35rem .6rem;
+  border:1px solid var(--dim);background:var(--console);color:var(--type)}
+.chip:hover{border-color:var(--type)}
+.chip[aria-current="true"]{background:var(--hot);border-color:var(--hot);color:var(--panel)}
+.fld{width:100%;font-family:var(--f-ui);font-size:1rem;color:var(--type);
+  background:var(--panel);border:1px solid var(--dim);border-radius:0;padding:.6rem .65rem}
+textarea.fld{min-height:8rem;resize:vertical;line-height:1.45}
+.fld::placeholder{color:var(--dim);opacity:1}
+.fld:focus-visible{outline:3px solid var(--hot);outline-offset:1px;border-color:var(--type)}
+.hint{font-family:var(--f-num);font-size:.72rem;letter-spacing:.06em;color:var(--dim);margin-top:.9rem}
+.send{display:block;width:100%;margin-top:.5rem;font-family:var(--f-ui);font-weight:600;
+  font-size:1rem;padding:.8rem 1rem;color:var(--panel);background:var(--hot);
+  border:1px solid var(--hot);border-radius:0;cursor:pointer}
+.send:hover{background:var(--type);border-color:var(--type)}
+.send:active{transform:translateY(1px)}
+.hp{position:absolute;left:-9999em}
+
+/* ==========================================================================
+   ДОКАЗАТЕЛЬСТВО
+   ========================================================================== */
+.proof{display:grid;gap:1.5rem}
+@media (min-width:60rem){.proof{grid-template-columns:minmax(0,.55fr) minmax(0,1fr);gap:2rem;align-items:start}}
+.plate{background:var(--type);color:var(--panel);aspect-ratio:3/4;padding:1rem;
+  display:flex;flex-direction:column;justify-content:flex-end}
+.plate h3{color:var(--panel)}
+.plate-spec{font-family:var(--f-num);font-size:.72rem;line-height:1.6;color:var(--rule);margin-top:.5rem}
+.plate-cap{color:var(--dim);font-size:.86rem;margin-top:.55rem;max-width:40ch}
+.empty td{text-align:center;color:var(--dim);font-family:var(--f-num);
+  font-size:.78rem;letter-spacing:.06em;padding-block:1.4rem}
+@media (max-width:47.99rem){.empty td{text-align:left}.empty td::before{content:none}}
+
+/* ==========================================================================
+   ПОДВАЛ
+   ========================================================================== */
+.foot{background:var(--type);color:var(--panel);padding-block:1.5rem 2rem;margin-top:var(--step)}
+.foot-in{display:flex;flex-wrap:wrap;gap:.5rem 2rem;align-items:baseline;font-size:.88rem}
+.foot b{font-weight:700}
+.foot a{text-decoration:none;border-bottom:1px solid var(--dim)}
+.foot a:hover{border-bottom-color:var(--panel)}
+.foot small{width:100%;color:var(--rule);font-size:.8rem;max-width:64ch}
+
+/* ==========================================================================
+   ДВИЖЕНИЕ. Единый ранний выход. Один оркестрованный момент — раскрытие
+   строки таблицы: строка деталей приходит, имя направления окрашивается.
+   Гейт :has(input:focus) не даёт этому сыграть при загрузке.
+   ========================================================================== */
+@media (prefers-reduced-motion:no-preference){
+  .pick,.chip,.send,.go,.bar a,.foot a{
+    transition:color .1s var(--ease),background-color .1s var(--ease),
+               border-color .1s var(--ease),transform .08s var(--ease)}
+  .picker:has(input:focus) .det{animation:row-in .26s var(--ease) both}
+  @keyframes row-in{from{opacity:0}to{opacity:1}}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="wrap bar-in">
+    <b>Митрагост</b>
+    <span>ЮРИДИЧЕСКАЯ АНТИКРИЗИСНАЯ СЛУЖБА</span>
+    <span class="bar-r"><a href="tel:+79299922884">+7&nbsp;929&nbsp;992-28-84</a></span>
+    <span>РЕАГИРУЕМ В ТЕЧЕНИЕ 30 МИНУТ</span>
+  </div>
+</div>
+
+<main id="top">
+
+  <section class="head">
+    <div class="wrap head-grid">
+      <div>
+        <h1>Антикризисная юридическая защита бизнеса</h1>
+        <p class="slogan">Защита, когда всё против вас</p>
+        <p>Работаем с ситуациями, где счёт идёт на дни: блокировки счетов, субсидиарная
+          ответственность, налоговые споры, защита личных активов.</p>
+      </div>
+      <dl class="readouts">
+        <div><dt>Практика</dt><dd>С 2007 года</dd></div>
+        <div><dt>Статус</dt><dd>Адвокат</dd></div>
+        <div><dt>География</dt><dd>Москва и МО</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-dir">
+    <div class="wrap">
+      <div class="sec-h">
+        <h2 id="h-dir">С чем к нам приходят</h2>
+        <span class="hint">6 направлений · выберите строку</span>
+      </div>
+
+      <div class="picker">
+        <input type="radio" name="r" id="r1" checked>
+        <input type="radio" name="r" id="r2">
+        <input type="radio" name="r" id="r3">
+        <input type="radio" name="r" id="r4">
+        <input type="radio" name="r" id="r5">
+        <input type="radio" name="r" id="r6">
+
+        <div class="tw">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th scope="col">Направление</th>
+                <th scope="col">Что под ударом</th>
+                <th scope="col">Что делаем</th>
+                <th scope="col">Чем грозит промедление</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Направление"><label class="pick" for="r1">Субсидиарная ответственность</label>
+                  <span class="row-note">раскрыть</span></td>
+                <td data-label="Что под ударом">Под ударом — личное имущество</td>
+                <td data-label="Что делаем">Разберём вашу ситуацию и покажем реальные риски</td>
+                <td data-label="Чем грозит промедление" class="c-hot">Чем раньше выстроена защита, тем больше шансов сохранить активы</td>
+              </tr>
+              <tr class="det" id="d1"><td colspan="4"><div class="det-grid">
+                <p>Кредиторы или управляющий требуют взыскать долги компании лично с вас.</p>
+                <div><a class="go" href="#situation">Описать эту ситуацию</a></div>
+              </div></td></tr>
+
+              <tr>
+                <td data-label="Направление"><label class="pick" for="r2">Арест и блокировка счёта</label>
+                  <span class="row-note">раскрыть</span></td>
+                <td data-label="Что под ударом">Под ударом — оборотные деньги</td>
+                <td data-label="Что делаем">Разберём основание ареста и вернём план действий</td>
+                <td data-label="Чем грозит промедление" class="c-hot">Каждый день ареста — сорванные платежи и уходящие контрагенты</td>
+              </tr>
+              <tr class="det" id="d2"><td colspan="4"><div class="det-grid">
+                <p>Платежи не проходят: зарплата, налоги и расчёты с контрагентами встали.</p>
+                <div><a class="go" href="#situation">Описать эту ситуацию</a></div>
+              </div></td></tr>
+
+              <tr>
+                <td data-label="Направление"><label class="pick" for="r3">Налоговые споры и проверки</label>
+                  <span class="row-note">раскрыть</span></td>
+                <td data-label="Что под ударом">Под ударом — доначисления и пени</td>
+                <td data-label="Что делаем">Разберём материалы проверки и выстроим линию защиты</td>
+                <td data-label="Чем грозит промедление" class="c-hot">Возражения и жалобы связаны жёсткими сроками — упущенный срок сужает защиту</td>
+              </tr>
+              <tr class="det" id="d3"><td colspan="4"><div class="det-grid">
+                <p>ФНС назначила выездную или камеральную проверку, запросила документы.</p>
+                <div><a class="go" href="#situation">Описать эту ситуацию</a></div>
+              </div></td></tr>
+
+              <tr>
+                <td data-label="Направление"><label class="pick" for="r4">Экономическая уголовка</label>
+                  <span class="row-note">раскрыть</span></td>
+                <td data-label="Что под ударом">Под ударом — личная свобода</td>
+                <td data-label="Что делаем">Вступим в дело и выстроим линию защиты с первого допроса</td>
+                <td data-label="Чем грозит промедление" class="c-hot">Позиция защиты закладывается на первом допросе — до него менять её сложнее всего</td>
+              </tr>
+              <tr class="det" id="d4"><td colspan="4"><div class="det-grid">
+                <p>Идёт доследственная проверка, вызывают на опрос или допрос.</p>
+                <div><a class="go" href="#situation">Описать эту ситуацию</a></div>
+              </div></td></tr>
+
+              <tr>
+                <td data-label="Направление"><label class="pick" for="r5">Корпоративные споры</label>
+                  <span class="row-note">раскрыть</span></td>
+                <td data-label="Что под ударом">Под ударом — контроль над компанией</td>
+                <td data-label="Что делаем">Разберём конфликт и выстроим стратегию защиты доли и контроля</td>
+                <td data-label="Чем грозит промедление" class="c-hot">Пока конфликт не оформлен процессуально, оппонент успевает вывести активы и контроль</td>
+              </tr>
+              <tr class="det" id="d5"><td colspan="4"><div class="det-grid">
+                <p>Партнёр выводит активы и заключает сделки в обход вас.</p>
+                <div><a class="go" href="#situation">Описать эту ситуацию</a></div>
+              </div></td></tr>
+
+              <tr>
+                <td data-label="Направление"><label class="pick" for="r6">Абонентское обслуживание</label>
+                  <span class="row-note">раскрыть</span></td>
+                <td data-label="Что под ударом">До кризиса — профилактика</td>
+                <td data-label="Что делаем">Постоянная правовая поддержка — как штатный юротдел, но без штата</td>
+                <td data-label="Чем грозит промедление" class="c-hot">Предотвращённый спор дешевле выигранного — профилактика вместо тушения пожара</td>
+              </tr>
+              <tr class="det" id="d6"><td colspan="4"><div class="det-grid">
+                <p>Юрист нужен постоянно, а держать штатного — дорого и не всегда оправдано.</p>
+                <div><a class="go" href="#situation">Описать эту ситуацию</a></div>
+              </div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-form">
+    <div class="wrap">
+      <div class="sec-h"><h2 id="h-form">Опишите ситуацию</h2>
+        <span class="hint">бланк заявки</span></div>
+
+      <div class="form-panel form-grid">
+        <div>
+          <p>Опишите, что происходит. Если не знаете, к какому направлению это относится, —
+            просто расскажите своими словами.</p>
+          <p class="hint">Реагируем в течение 30 минут</p>
+        </div>
+
+        <form action="/api/lead" method="post">
+          <span class="lab" id="lab-chips">С чего начать</span>
+          <div class="chips" role="group" aria-labelledby="lab-chips">
+            <a class="chip" href="#situation" data-prefix="Заблокировали счёт: ">Заблокировали счёт</a>
+            <a class="chip" href="#situation" data-prefix="Меня привлекают к ответственности лично: ">Привлекают лично</a>
+            <a class="chip" href="#situation" data-prefix="Налоговая проверка: ">Налоговая проверка</a>
+            <a class="chip" href="#situation" data-prefix="К компании подан иск: ">Иск к компании</a>
+          </div>
+
+          <label class="lab" for="situation">Ситуация</label>
+          <textarea class="fld" id="situation" name="message" required minlength="10" maxlength="5000"
+            placeholder="Например: пришло требование из налоговой на 6 млн, счёт заблокирован…"></textarea>
+
+          <label class="lab" for="phone">Телефон</label>
+          <input class="fld" id="phone" name="phone" type="tel" maxlength="32"
+            placeholder="Телефон (необязательно)">
+
+          <div class="hp" aria-hidden="true"><label>Website<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+
+          <button class="send" type="submit">Получить оценку ситуации</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-work">
+    <div class="wrap">
+      <div class="sec-h"><h2 id="h-work">Как устроена наша работа</h2>
+        <span class="hint">4 пункта · проверяемые</span></div>
+      <table class="tbl">
+        <thead><tr><th scope="col">Аспект</th><th scope="col">Обещание</th><th scope="col">Что это значит на деле</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Аспект">Сроки</td>
+            <td data-label="Обещание"><h3>Смотрим документы в день обращения</h3></td>
+            <td data-label="Что это значит на деле">В кризисе решение нужно сегодня, а не после согласования регламентов.
+              Говорим, что делать в ближайшие часы, ещё до заключения договора.</td></tr>
+          <tr><td data-label="Аспект">Профиль</td>
+            <td data-label="Обещание"><h3>Работаем там, где уже горит</h3></td>
+            <td data-label="Что это значит на деле">Не спокойное сопровождение, а дела, где наложен арест, подан иск,
+              назначена проверка или предъявлены требования лично к вам.</td></tr>
+          <tr><td data-label="Аспект">Активы</td>
+            <td data-label="Обещание"><h3>Отделяем бизнес от личного имущества</h3></td>
+            <td data-label="Что это значит на деле">Выстраиваем защиту так, чтобы обязательства компании не дошли
+              до вашей квартиры, счетов и автомобиля.</td></tr>
+          <tr><td data-label="Аспект">Условия</td>
+            <td data-label="Обещание"><h3>Стоимость и объём фиксируем до старта</h3></td>
+            <td data-label="Что это значит на деле">Вы понимаете, за что платите и какой исход реален.
+              Без «оценим по ходу» и открытых счётчиков.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-proof">
+    <div class="wrap">
+      <div class="sec-h"><h2 id="h-proof">Как это работает на практике</h2>
+        <span class="hint">данные заполняются по мере подтверждения</span></div>
+
+      <div class="proof">
+        <div>
+          <div class="plate">
+            <h3>Место под фото адвоката</h3>
+            <p class="plate-spec">Портрет по грудь · 3:4 · от 1200 px по короткой стороне ·
+              естественный свет · однотонный фон</p>
+          </div>
+          <p class="plate-cap">Встанет фотография из поля <code>photo</code> в
+            <code>content/lawyers.ts</code>. Поле пустое — плита зарезервирована.</p>
+        </div>
+
+        <div>
+          <table class="tbl">
+            <thead><tr>
+              <th scope="col">Дело</th><th scope="col">Что сделали</th>
+              <th scope="col">Исход</th><th scope="col">Срок, дней</th>
+            </tr></thead>
+            <tbody>
+              <tr class="empty"><td colspan="4">Нет подтверждённых записей.
+                Массив <code>cases</code> в <code>content/landings.ts</code> пуст —
+                выдуманные суммы и сроки сюда не ставим.</td></tr>
+            </tbody>
+          </table>
+          <p class="plate-cap">Строка появится, когда по делу будут подтверждённые
+            проблема, действие, исход и срок. Формат колонок уже задан.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <b>Митрагост</b>
+    <span>Юридическая антикризисная служба · Москва и МО</span>
+    <a href="tel:+79299922884">+7&nbsp;929&nbsp;992-28-84</a>
+    <a href="https://t.me/mitragost_bot" target="_blank" rel="noopener noreferrer">Telegram</a>
+    <small>Материалы сайта носят информационный характер и не являются публичной офертой.</small>
+  </div>
+</footer>
+
+<script>
+/* Единственная роль JS: чип дописывает начало фразы в поле. Контент из JS не
+   рендерится; без JS чипы остаются ссылками на поле, страница полна. */
+(function(){
+  var f=document.getElementById('situation'), c=document.querySelectorAll('.chip');
+  if(!f||!c.length) return;
+  Array.prototype.forEach.call(c,function(chip){
+    chip.addEventListener('click',function(e){
+      e.preventDefault();
+      var p=chip.getAttribute('data-prefix')||'';
+      if(f.value.indexOf(p)!==0) f.value=p+f.value.replace(/^[^:]*:\s*/,'');
+      Array.prototype.forEach.call(c,function(x){x.removeAttribute('aria-current')});
+      chip.setAttribute('aria-current','true');
+      f.focus(); f.setSelectionRange(f.value.length,f.value.length);
+    });
+  });
+})();
+</script>
+</body>
+</html>

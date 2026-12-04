@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Стиль 18 — Одно окно</title>
+<!--
+  НАПРАВЛЕНИЕ: «Одно окно».
+  ХАРАКТЕР ВЗАИМОДЕЙСТВИЯ: открывать, и открытие закрывает предыдущее.
+  Одиннадцать блоков — шесть направлений, четыре пункта работы и
+  доказательство — лежат в ОДНОЙ эксклюзивной группе <details name="page">.
+  Открыт всегда ровно один. Страница физически не растёт, сколько по ней
+  ни ходи: человеку, у которого арестован счёт, нечего листать.
+
+  ЕДИНСТВЕННЫЙ ОРКЕСТРОВАННЫЙ МОМЕНТ: сам обмен — один блок закрывается,
+  пока другой открывается. Последовательности при загрузке нет.
+
+  ВРЕМЯ АСИММЕТРИЧНОЕ: открытие 220ms, закрытие 140ms. Уступать дорогу
+  система должна быстрее, чем показывать.
+
+  JS В ФАЙЛЕ НЕТ ВООБЩЕ. Эксклюзивность даёт атрибут name у <details>:
+  нативно, доступно с клавиатуры, работает при выключенном JS.
+  Форма в группу не входит — это действие, она открыта всегда.
+
+  ИЗВЕСТНОЕ ОГРАНИЧЕНИЕ: плавное раскрытие держится на ::details-content
+  и interpolate-size. Где их нет, блок открывается мгновенно — страница
+  остаётся полностью рабочей, теряется только переход.
+-->
+<style>
+:root{
+  /* Палитра. */
+  --bg:#F7F7F6;    /* фон */
+  --ink:#121212;   /* текст */
+  --soft:#5C5C5A;  /* вторичный текст */
+  --edge:#E3E3E0;  /* грани и закрытые строки */
+  --open:#8E1B5B;  /* пурпур: открытый блок и фокус */
+
+  /* Модульная шкала 1.25. */
+  --fs-micro:.8rem;
+  --fs-body:1rem;
+  --fs-h3:1.25rem;
+  --fs-display:clamp(1.25rem,3.4vw,1.5625rem);
+  --fs-h2:clamp(1.5625rem,4.4vw,2.4414rem);
+  --fs-h1:clamp(1.9531rem,6.2vw,3.0518rem);
+
+  /* Сжатый книжный serif на заголовках. */
+  --display:'Sitka Heading','Sitka Text',Charter,'Iowan Old Style',Georgia,serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+
+  --out:cubic-bezier(0.23,1,0.32,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:var(--fs-body)/1.6 var(--sans);overflow-wrap:break-word}
+.wrap{max-width:60rem;margin-inline:auto;padding-inline:clamp(1.1rem,4vw,3rem)}
+
+:focus-visible{outline:2px solid var(--open);outline-offset:3px;border-radius:2px}
+
+/* ── Шапка ────────────────────────────────────────────────────────────── */
+.top{border-bottom:1px solid var(--edge)}
+.top-in{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;align-items:baseline;
+  justify-content:space-between;padding-block:1.05rem}
+.brand{font:400 var(--fs-h3)/1.2 var(--display)}
+.brand small{display:block;font:400 var(--fs-micro)/1.4 var(--sans);color:var(--soft);
+  margin-top:.2rem}
+.tel{color:var(--ink);text-decoration:none;font:500 var(--fs-body)/1.2 var(--sans);
+  border-bottom:1px solid var(--edge);padding-bottom:.15rem;
+  transition:color 140ms ease,border-color 140ms ease}
+@media (hover:hover) and (pointer:fine){
+  .tel:hover{color:var(--open);border-color:var(--open)}
+}
+
+/* ── Герой ────────────────────────────────────────────────────────────── */
+.hero{padding-block:clamp(2.2rem,6vw,3.4rem) clamp(1.6rem,4vw,2.2rem)}
+h1{font:400 var(--fs-h1)/1.1 var(--display);margin:0;max-width:20ch;
+  letter-spacing:-.01em}
+.slogan{font:400 var(--fs-display)/1.35 var(--display);color:var(--open);
+  margin:1.1rem 0 0;max-width:26ch}
+.lede{margin:1rem 0 0;max-width:58ch;color:var(--soft)}
+.trust{display:flex;flex-wrap:wrap;gap:1.7rem;margin:1.8rem 0 0;padding:1.2rem 0 0;
+  border-top:1px solid var(--edge);list-style:none}
+.trust b{display:block;font:400 var(--fs-h3)/1.3 var(--display)}
+.trust span{font:400 var(--fs-micro)/1.4 var(--sans);color:var(--soft)}
+
+/* ── Секции ───────────────────────────────────────────────────────────── */
+.sec{padding-block:clamp(2rem,5vw,2.8rem) 0}
+.sec-last{padding-bottom:clamp(2.4rem,6vw,3.6rem)}
+.kicker{font:400 var(--fs-micro)/1.4 var(--sans);color:var(--soft);letter-spacing:.11em;
+  text-transform:uppercase;display:block;margin-bottom:.5rem}
+h2{font:400 var(--fs-h2)/1.15 var(--display);margin:0 0 1.1rem;letter-spacing:-.01em}
+h3{font:400 var(--fs-h3)/1.3 var(--display);margin:0}
+
+/* ── Эксклюзивная группа ──────────────────────────────────────────────── */
+.row{border-block-end:1px solid var(--edge)}
+.rows{margin:0}
+.rows .row:first-of-type{border-block-start:1px solid var(--edge)}
+summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:.9rem;
+  padding-block:.95rem;
+  /* 140ms ease — подсветка строки под пальцем, не движение. */
+  transition:color 140ms ease}
+summary::-webkit-details-marker{display:none}
+.mark{flex:none;inline-size:.7rem;block-size:.7rem;position:relative;
+  align-self:center}
+.mark::before,.mark::after{content:'';position:absolute;background:var(--soft);
+  inset-inline:0;inset-block-start:calc(50% - 1px);block-size:2px;
+  /* 200ms: знак плюса складывается в минус — короткое движение одного
+     объекта, ему хватает ease-out с начальным рывком. */
+  transition:transform 200ms var(--out),background-color 200ms ease}
+.mark::after{transform:rotate(90deg)}
+.row[open] .mark::after{transform:rotate(0deg)}
+.row[open] .mark::before,.row[open] .mark::after{background:var(--open)}
+.row[open] > summary h3{color:var(--open)}
+@media (hover:hover) and (pointer:fine){
+  summary:hover h3{color:var(--open)}
+}
+summary:active h3{color:var(--open)}
+
+.body{padding-block:0 1.2rem;padding-inline-start:1.6rem}
+.tag{display:block;font:400 var(--fs-micro)/1.4 var(--sans);color:var(--soft);
+  letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem}
+.body p{margin:0;color:var(--soft);max-width:62ch}
+
+/* ── ОРКЕСТРОВАННЫЙ МОМЕНТ: обмен блоками ─────────────────────────────
+   Атрибут name делает группу эксклюзивной: браузер сам закрывает
+   предыдущий блок, пока открывается новый. Оба перехода идут
+   одновременно, поэтому страница не подпрыгивает.
+   220ms на открытие и 140ms на закрытие: asymmetric — человек ждёт
+   содержимого, но не ждёт, пока уедет то, что он уже отложил. */
+@supports (interpolate-size:allow-keywords){
+  :root{interpolate-size:allow-keywords}
+  .row::details-content{
+    block-size:0;overflow:clip;opacity:0;
+    transition:block-size 140ms var(--out),opacity 140ms var(--out),
+      content-visibility 140ms allow-discrete;
+    transition-behavior:allow-discrete}
+  .row[open]::details-content{
+    block-size:auto;opacity:1;
+    transition-duration:220ms}
+}
+
+/* ── Доказательство внутри группы ─────────────────────────────────────── */
+.proof{display:grid;gap:1.4rem}
+@media (min-width:48rem){.proof{grid-template-columns:minmax(0,15rem) 1fr;gap:2.4rem}}
+.ph{border:1px dashed var(--soft);border-radius:.3rem;padding:1rem;color:var(--soft);
+  font:400 var(--fs-micro)/1.55 var(--sans);margin:0}
+.ph-photo{aspect-ratio:3/4;display:flex;align-items:flex-end}
+.ph-fact{margin-top:.9rem}
+.cases{display:grid;gap:.8rem;margin:0;padding:0;list-style:none}
+.case{border:1px dashed var(--soft);border-radius:.3rem;padding:1rem;color:var(--soft);
+  font:400 var(--fs-micro)/1.6 var(--sans)}
+.proof-h{font:400 var(--fs-body)/1.4 var(--sans);color:var(--ink);margin:0 0 .6rem;
+  font-weight:600}
+
+/* ── Форма: в группу не входит, открыта всегда ────────────────────────── */
+.lead{border-top:1px solid var(--edge);
+  padding-block:clamp(2.2rem,6vw,3.4rem)}
+.prompt{margin:0 0 1.3rem;color:var(--soft);max-width:56ch}
+.lb{display:block;font:400 var(--fs-micro)/1.4 var(--sans);color:var(--soft);
+  letter-spacing:.07em;text-transform:uppercase;margin-bottom:.45rem}
+textarea,input[type=tel]{width:100%;display:block;background:var(--bg);color:var(--ink);
+  border:1px solid var(--soft);border-radius:.25rem;padding:.85rem .95rem;
+  font:400 var(--fs-body)/1.5 var(--sans);transition:border-color 160ms ease}
+textarea{min-height:8rem;resize:vertical}
+textarea:focus,input[type=tel]:focus{border-color:var(--open)}
+textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
+.form-grid{display:grid;gap:1.2rem;margin-top:1.2rem}
+@media (min-width:44rem){.form-grid{grid-template-columns:1fr 1fr;align-items:end}}
+.send{width:100%;border:1px solid var(--open);background:var(--open);color:var(--bg);
+  border-radius:.25rem;padding:1rem 1.4rem;cursor:pointer;
+  font:500 var(--fs-body)/1 var(--sans);
+  /* 130ms — обратная связь на нажатие. */
+  transition:transform 130ms var(--out)}
+.send:active{transform:scale(.97)}
+.note{margin:.9rem 0 0;font-size:var(--fs-micro);color:var(--soft)}
+
+footer{border-top:1px solid var(--edge);padding-block:2.1rem 2.8rem;color:var(--soft);
+  font-size:var(--fs-micro)}
+.f-in{display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:space-between}
+footer a{color:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">Митрагост<small>Юридическая антикризисная служба</small></div>
+    <a class="tel" href="tel:+79299922884">+7 929 992-28-84</a>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <h1>Антикризисная юридическая защита бизнеса</h1>
+    <p class="slogan">Защита, когда всё против вас</p>
+    <p class="lede">Работаем с ситуациями, где счёт идёт на дни: блокировки счетов,
+      субсидиарная ответственность, налоговые споры, защита личных активов.</p>
+    <ul class="trust">
+      <li><b>С 2007 года</b><span>ведём практику</span></li>
+      <li><b>Адвокат</b><span>в кризисных делах</span></li>
+      <li><b>Москва</b><span>и МО</span></li>
+    </ul>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Направления</span>
+    <h2>С чем к нам приходят</h2>
+    <div class="rows">
+      <details class="row" name="page" open>
+        <summary><span class="mark" aria-hidden="true"></span>
+          <h3>Арест и блокировка счёта</h3></summary>
+        <div class="body">
+          <span class="tag">Под ударом — оборотные деньги</span>
+          <p>Платежи встали, деньги списывают, банк не объясняет причину.</p>
+        </div>
+      </details>
+      <details class="row" name="page">
+        <summary><span class="mark" aria-hidden="true"></span>
+          <h3>Субсидиарная ответственность</h3></summary>
+        <div class="body">
+          <span class="tag">Под ударом — личное имущество</span>
+          <p>Долги компании пытаются взыскать с директора или собственника лично.</p>
+        </div>
+      </details>
+      <details class="row" name="page">
+        <summary><span class="mark" aria-hidden="true"></span>
+          <h3>Налоговые споры и проверки</h3></summary>
+        <div class="body">
+          <span class="tag">Под ударом — доначисления и пени</span>
+          <p>Выездная проверка, требования, доначисления по итогам акта.</p>
+        </div>
+      </details>
+      <details class="row" name="page">
+        <summary><span class="mark" aria-hidden="true"></span>
+          <h3>Экономическая уголовка</h3></summary>
+        <div class="body">
+          <span class="tag">Под ударом — личная свобода</span>
+          <p>Мошенничество, злоупотребление, налоговые и должностные составы.</p>
+        </div>
+      </details>
+      <details class="row" name="page">
+        <summary><span class="mark" aria-hidden="true"></span>
+          <h3>Корпоративные споры</h3></summary>
+        <div class="body">
+          <span class="tag">Под ударом — контроль над компанией</span>
+          <p>Споры участников, защита доли и контроля, оспаривание решений.</p>
+        </div>
+      </details>
+      <details class="row" name="page">
+        <summary><span class="mark" aria-hidden="true"></span>
+          <h3>Абонентское обслуживание</h3></summary>
+        <div class="body">
+          <span class="tag">До кризиса — профилактика</span>
+          <p>Постоянный юрист на бизнесе: договоры, риски, проверки до проблем.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Почему мы</span>
+    <h2>Как устроена наша работа</h2>
+    <div class="rows">
+      <details class="row" name="page">
+        <summary><span class="mark" aria-hidden="true"></span>
+          <h3>Смотрим документы в день обращения</h3></summary>
+        <div class="body">
+          <span class="tag">Сроки</span>
+          <p>В кризисе решение нужно сегодня, а не после согласования регламентов.
+            Говорим, что делать в ближайшие часы, ещё до заключения договора.</p>
+        </div>
+      </details>
+      <details class="row" name="page">
+        <summary><span class="mark" aria-hidden="true"></span>
+          <h3>Работаем там, где уже горит</h3></summary>
+        <div class="body">
+          <span class="tag">Профиль</span>
+          <p>Не спокойное сопровождение, а дела, где наложен арест, подан иск,
+            назначена проверка или предъявлены требования лично к вам.</p>
+        </div>
+      </details>
+      <details class="row" name="page">
+        <summary><span class="mark" aria-hidden="true"></span>
+          <h3>Отделяем бизнес от личного имущества</h3></summary>
+        <div class="body">
+          <span class="tag">Активы</span>
+          <p>Выстраиваем защиту так, чтобы обязательства компании не дошли
+            до вашей квартиры, счетов и автомобиля.</p>
+        </div>
+      </details>
+      <details class="row" name="page">
+        <summary><span class="mark" aria-hidden="true"></span>
+          <h3>Стоимость и объём фиксируем до старта</h3></summary>
+        <div class="body">
+          <span class="tag">Условия</span>
+          <p>Вы понимаете, за что платите и какой исход реален. Без «оценим по ходу»
+            и открытых счётчиков.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="wrap sec sec-last">
+    <span class="kicker">Кейсы</span>
+    <h2>Как это работает на практике</h2>
+    <div class="rows">
+      <details class="row" name="page">
+        <summary><span class="mark" aria-hidden="true"></span>
+          <h3>Кто ведёт дела и результаты дел</h3></summary>
+        <div class="body">
+          <div class="proof">
+            <div>
+              <p class="proof-h">Кто ведёт дела</p>
+              <div class="ph ph-photo">{{ФОТО: адвокат, портрет 3:4}}</div>
+              <p class="ph ph-fact">{{ФАКТ: ФИО полностью, статус в реестре,
+                номер и палата, био}}</p>
+            </div>
+            <div>
+              <p class="proof-h">Результаты дел</p>
+              <ul class="cases">
+                <li class="case">{{КЕЙС: снятие ареста по обеспечительным мерам —
+                  основание, что оспорили, срок}}</li>
+                <li class="case">{{КЕЙС: арест счетов приставами — что удалось
+                  (снятие/снижение объёма), срок}}</li>
+                <li class="case">{{КЕЙС: направление, проблема, действие,
+                  результат, срок}}</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="wrap lead" id="lead">
+    <h2>Опишите ситуацию</h2>
+    <p class="prompt">Опишите, что происходит. Если не знаете, к какому направлению это
+      относится, — просто расскажите своими словами.</p>
+    <form action="#" method="post">
+      <div>
+        <label class="lb" for="situation">Ваша ситуация</label>
+        <textarea id="situation" name="situation" required minlength="10"
+          placeholder="Например: пришло требование из налоговой на 6 млн, счёт заблокирован…"></textarea>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label class="lb" for="phone">Телефон</label>
+          <input id="phone" name="phone" type="tel" placeholder="+7 ___ ___-__-__">
+        </div>
+        <div><button class="send" type="submit">Отправить</button></div>
+      </div>
+      <p class="note">Реагируем в течение 30 минут</p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap f-in">
+    <span>Митрагост — юридическая антикризисная служба</span>
+    <span>Москва и МО · <a href="tel:+79299922884">+7 929 992-28-84</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 Афиша</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* 10 АФИША. Плакат: чёрнильный фон, тяжёлый гротеск во весь экран,
+   контурные номера разделов, вертикальная полоса с телефоном.
+   Один красный цвет и ни одного скругления */
+:root{--bg:#0d0f14;--ink:#f4f2ee;--body:#c8c5bf;--muted:#8d8a85;--faint:#5f5d59;--line:rgba(244,242,238,.16);--line-2:rgba(244,242,238,.34);--red:#d0202f;--max:1320px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Manrope",system-ui,sans-serif;font-weight:300;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--red);color:#fff}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 clamp(18px,4vw,52px)}
+.lbl{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+
+.top{border-bottom:1px solid var(--line-2)}
+.top-in{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:14px 0}
+.wordmark{font-weight:800;font-size:14px;letter-spacing:.24em;text-transform:uppercase}
+.top-nav{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.top-nav a{font-size:12.5px;color:var(--body)}
+.top-nav a:hover{color:#fff}
+
+.hero{position:relative;padding:clamp(26px,4vw,52px) 0 clamp(22px,3vw,40px)}
+.hero-grid{display:grid;grid-template-columns:46px minmax(0,1fr);gap:clamp(14px,2.6vw,32px)}
+.edge{border-right:1px solid var(--line);position:relative}
+.edge span{position:absolute;top:0;left:50%;transform:translateX(-50%);writing-mode:vertical-rl;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+h1{font-weight:800;font-size:clamp(2.6rem,7.6vw,7rem);line-height:1.0;letter-spacing:-.045em;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--red)}
+.hero-rule{height:6px;background:var(--red);margin:clamp(18px,2.6vw,30px) 0 clamp(16px,2.2vw,24px)}
+.hero-foot{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:clamp(20px,4vw,60px);align-items:start}
+.lead{font-size:clamp(.98rem,1.3vw,1.12rem);line-height:1.55;color:var(--body);max-width:46ch}
+.edge-cta{display:grid;gap:12px;justify-items:start}
+.phone{font-weight:800;font-size:clamp(1.3rem,2.4vw,1.85rem);letter-spacing:-.02em;line-height:1}
+.phone:hover{color:var(--red)}
+.mini{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.tg{border-bottom:1px solid var(--line-2);padding-bottom:3px;font-size:12.5px}
+.tg:hover{color:var(--red);border-bottom-color:var(--red)}
+
+.facts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+.fact{padding:12px 0}
+.fact + .fact{border-left:1px solid var(--line);padding-left:16px}
+.fact b{display:block;font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.fact span{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+
+section{padding:clamp(34px,5vw,64px) 0;position:relative;border-bottom:1px solid var(--line)}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr);gap:clamp(18px,4vw,56px);align-items:end;margin-bottom:clamp(18px,3vw,32px)}
+h2{font-weight:800;font-size:clamp(1.6rem,3.6vw,3rem);line-height:.95;letter-spacing:-.035em;text-transform:uppercase}
+.sec-note{font-size:12.5px;line-height:1.5;color:var(--muted);max-width:34ch;justify-self:end;text-align:left}
+
+.dirs{display:grid;grid-template-columns:repeat(2,1fr);gap:0 clamp(20px,3.4vw,48px)}
+.dir{display:grid;grid-template-columns:auto minmax(0,1fr) 18px;gap:3px 14px;align-items:baseline;padding:16px 0;border-top:1px solid var(--line);transition:background .25s}
+.dir:hover{background:rgba(244,242,238,.03)}
+.dir-n{
+  grid-row:1 / span 2;align-self:start;
+  font-weight:800;font-size:clamp(1.5rem,2.6vw,2.1rem);line-height:1;
+  color:transparent;-webkit-text-stroke:1px var(--line-2);transition:color .25s,-webkit-text-stroke-color .25s;
+}
+.dir:hover .dir-n{color:var(--red);-webkit-text-stroke-color:var(--red)}
+.dir-t{font-weight:500;font-size:clamp(1rem,1.5vw,1.16rem);line-height:1.2;letter-spacing:-.012em}
+.dir-d{grid-column:2;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.dir-a{grid-row:1;grid-column:3;justify-self:end;color:var(--faint);font-size:13px}
+
+.adv{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,60px)}
+.adv-name{font-weight:800;font-size:clamp(2rem,4.4vw,3.6rem);line-height:.92;letter-spacing:-.04em;text-transform:uppercase}
+.adv-role{margin-top:12px;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.adv-text{font-size:14px;line-height:1.65;color:var(--body);max-width:46ch}
+.adv-text + .adv-text{margin-top:12px;color:var(--muted)}
+
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.step{padding:16px 20px 0 0;border-right:1px solid var(--line)}
+.step:last-child{border-right:0;padding-right:0}
+.step:not(:first-child){padding-left:20px}
+.step-n{display:block;font-weight:800;font-size:clamp(1.6rem,3vw,2.4rem);line-height:1;color:transparent;-webkit-text-stroke:1px var(--line-2);margin-bottom:12px}
+.step h3{font-weight:500;font-size:14.5px;margin-bottom:6px;letter-spacing:-.01em}
+.step p{font-size:12.5px;line-height:1.55;color:var(--muted)}
+
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(24px,4vw,64px)}
+.qa-item{padding:14px 0;border-top:1px solid var(--line)}
+.qa-q{font-weight:500;font-size:14.5px;margin-bottom:5px}
+.qa-a{font-size:12.5px;line-height:1.55;color:var(--muted)}
+
+.apply{background:var(--red);border-bottom:0}
+.apply-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,60px);align-items:start}
+.apply h2{color:#fff}
+.apply .lbl{color:rgba(255,255,255,.6)}
+.fields{margin-top:16px}
+.frow{border-bottom:1px solid rgba(255,255,255,.45);padding:9px 0}
+.frow input{width:100%;background:none;border:0;color:#fff;font-family:"Manrope",sans-serif;font-weight:300;font-size:16px;padding:4px 0}
+.frow input::placeholder{color:rgba(255,255,255,.62)}
+.frow input:focus{outline:0}
+.send{margin-top:18px;background:#fff;color:var(--red);border:0;cursor:pointer;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:12px 20px}
+.send:hover{background:#0d0f14;color:#fff}
+.fine{margin-top:14px;font-family:"JetBrains Mono",monospace;font-size:10px;line-height:1.6;color:rgba(255,255,255,.7);max-width:40ch}
+.apply .phone{color:#fff}
+.apply .tg{color:#fff;border-bottom-color:rgba(255,255,255,.5)}
+
+footer{padding:16px 0 26px}
+.foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:baseline}
+.foot a{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.foot a:hover{color:#fff}
+.foot-note{margin-top:10px;font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--faint);max-width:66ch;line-height:1.6}
+
+@media(max-width:900px){
+  h1{font-size:clamp(2.2rem,10vw,3.6rem)}
+  .hero-grid{grid-template-columns:1fr}
+  .edge{display:none}
+  .hero-foot{grid-template-columns:1fr}
+  .facts{grid-template-columns:1fr}
+  .fact + .fact{border-left:0;border-top:1px solid var(--line);padding-left:0}
+  .sec-head,.adv,.apply-in{grid-template-columns:1fr}
+  .sec-note{justify-self:start}
+  .dirs{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .step{border-right:0;border-bottom:1px solid var(--line);padding:14px 0}
+  .step:not(:first-child){padding-left:0}
+  .qa{grid-template-columns:1fr}
+  .top-nav .hide-m{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap top-in">
+    <span class="wordmark">Митрагост</span>
+    <nav class="top-nav">
+      <a class="hide-m" href="#napr">Направления</a>
+      <a class="hide-m" href="#adv">Адвокат</a>
+      <a href="tel:+79299922884">+7 929 992-28-84</a>
+      <a class="hide-m" href="https://t.me/mitragost_bot">Telegram</a>
+    </nav>
+  </div>
+</div>
+
+<main>
+  <section class="hero" style="border-bottom:0">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div class="edge"><span>Москва · с 2007</span></div>
+        <div>
+          <h1>Антикризисная<br>юридическая<br>защита <em>бизнеса</em></h1>
+          <div class="hero-rule"></div>
+          <div class="hero-foot">
+            <p class="lead">Работаем с ситуациями, где счёт идёт на дни: блокировки счетов, субсидиарная ответственность, налоговые споры, защита личных активов</p>
+            <div class="edge-cta">
+              <span class="mini">Оценка ситуации бесплатно</span>
+              <a class="phone" href="tel:+79299922884">+7 929 992-28-84</a>
+              <a class="tg" href="https://t.me/mitragost_bot">Написать в Telegram</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="facts">
+        <div class="fact"><b>С 2007 года</b><span>ведём практику</span></div>
+        <div class="fact"><b>Адвокат</b><span>в кризисных делах</span></div>
+        <div class="fact"><b>Москва</b><span>и Московская область</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="napr">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>С чем приходят</h2>
+        <p class="sec-note">Если вашей ситуации в списке нет, опишите её своими словами. Разберём и скажем, беремся ли</p>
+      </div>
+      <div class="dirs">
+        <a class="dir" href="#"><span class="dir-n">01</span><span class="dir-t">Субсидиарная ответственность</span><span class="dir-a">→</span><span class="dir-d">Долги компании пытаются взыскать с директора или собственника лично</span></a>
+        <a class="dir" href="#"><span class="dir-n">02</span><span class="dir-t">Арест и блокировка счёта</span><span class="dir-a">→</span><span class="dir-d">Платежи встали, деньги списывают, банк не объясняет причину</span></a>
+        <a class="dir" href="#"><span class="dir-n">03</span><span class="dir-t">Налоговые споры и проверки</span><span class="dir-a">→</span><span class="dir-d">Выездная проверка, требования, доначисления по итогам акта</span></a>
+        <a class="dir" href="#"><span class="dir-n">04</span><span class="dir-t">Экономическая уголовка</span><span class="dir-a">→</span><span class="dir-d">Мошенничество, злоупотребление, налоговые и должностные составы</span></a>
+        <a class="dir" href="#"><span class="dir-n">05</span><span class="dir-t">Корпоративные споры</span><span class="dir-a">→</span><span class="dir-d">Споры участников, защита доли и контроля, оспаривание решений</span></a>
+        <a class="dir" href="#"><span class="dir-n">06</span><span class="dir-t">Абонентское обслуживание</span><span class="dir-a">→</span><span class="dir-d">Постоянный юрист на бизнесе: договоры, риски, проверки до проблем</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="adv">
+    <div class="wrap">
+      <div class="sec-head"><h2>Кто ведёт дело</h2></div>
+      <div class="adv">
+        <div>
+          <p class="adv-name">Иван<br>Спирин</p>
+          <p class="adv-role">Адвокат · Москва и МО · с 2007</p>
+        </div>
+        <div>
+          <p class="adv-text">Обращение попадает напрямую к адвокату. Он читает документы, он называет план действий и стоимость. Между вами и решением нет посредника, который «передаст юристу»</p>
+          <p class="adv-text">Стоимость и объём работ фиксируются до начала работы: вы понимаете, за что платите и какой исход реален</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head"><h2>Что происходит дальше</h2></div>
+      <div class="steps">
+        <div class="step"><span class="step-n">01</span><h3>Разбираем ситуацию</h3><p>Читаем документы, которые вы пришлёте, и определяем, кто и на каком основании действует</p></div>
+        <div class="step"><span class="step-n">02</span><h3>Говорим, что делать сегодня</h3><p>Называем первые действия и горящие сроки, до заключения договора</p></div>
+        <div class="step"><span class="step-n">03</span><h3>Фиксируем объём и стоимость</h3><p>Вы понимаете, за что платите и какой исход реален, до старта работы</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head"><h2>Вопросы</h2></div>
+      <div class="qa">
+        <div class="qa-item"><p class="qa-q">Что происходит в первый день?</p><p class="qa-a">Читаем документы, которые вы пришлёте, и определяем, кто и на каком основании действует. Ещё до заключения договора называем первые действия и говорим, какие сроки горят</p></div>
+        <div class="qa-item"><p class="qa-q">Сколько стоит разбор ситуации?</p><p class="qa-a">Первичная оценка бесплатна. Стоимость работы называем после того, как увидели документы, и фиксируем её до старта</p></div>
+        <div class="qa-item"><p class="qa-q">Вы гарантируете результат?</p><p class="qa-a">Нет. Адвокат не вправе гарантировать исход дела. Мы говорим, какие риски реальны, что можно оспорить и сколько времени это займёт</p></div>
+        <div class="qa-item"><p class="qa-q">С какими ситуациями вы не работаете?</p><p class="qa-a">Бытовые споры на небольшие суммы, типовые массовые дела без экономической значимости и любые дела, где от нас требуют гарантии результата</p></div>
+        <div class="qa-item"><p class="qa-q">Что вы делаете с моими данными?</p><p class="qa-a">Используем их, чтобы ответить по существу: заявка уходит в закрытую рабочую группу, счётчик аналитики не загружается без согласия</p></div>
+        <div class="qa-item"><p class="qa-q">Работаете с другими регионами?</p><p class="qa-a">Постоянно работаем с Москвой и Московской областью. Часть дел можно вести дистанционно, часть требует присутствия</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="apply" id="zayavka">
+    <div class="wrap">
+      <div class="apply-in">
+        <div>
+          <span class="lbl">Оценка ситуации бесплатно</span>
+          <h2 style="margin-top:12px">Опишите ситуацию</h2>
+          <form class="fields" onsubmit="return false">
+            <div class="frow"><input type="text" placeholder="Пришло требование на 6 млн" aria-label="Ситуация"></div>
+            <div class="frow"><input type="tel" placeholder="+7 999 000-00-00" aria-label="Телефон"></div>
+            <button class="send" type="submit">Отправить</button>
+          </form>
+          <p class="fine">Отвечаем в течение 30 минут в рабочее время. Отправляя заявку, вы соглашаетесь с политикой обработки персональных данных</p>
+        </div>
+        <div>
+          <span class="lbl">Или голосом</span>
+          <p style="margin-top:12px"><a class="phone" href="tel:+79299922884">+7 929 992-28-84</a></p>
+          <p style="margin-top:14px"><a class="tg" href="https://t.me/mitragost_bot">Написать в Telegram</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <span class="lbl">© 2026 Митрагост</span>
+      <span><a href="#">Персональные данные</a> &nbsp; <a href="#">info.n1@yandex.ru</a></span>
+    </div>
+    <p class="foot-note">Информация на сайте не является публичной офертой. Результат по каждому делу зависит от его обстоятельств</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Стиль 28 — Шесть дверей</title>
+<!--
+  РЕШЕНИЕ: «Шесть дверей». Героя нет вообще. Страница открывается сразу
+  шестью полосами во всю ширину — по одной на направление, и h1 живёт
+  внутри первой. Каталог направлений не блок внутри страницы: он и есть
+  страница. Во всех 26 предыдущих направления были секцией под героем.
+
+  ГДЕ ЧТО ЖИВЁТ: шесть полос — весь верх; из каждой ведёт вход в одну общую
+  форму внизу; «как устроена работа» и доказательство стоят между полосами
+  и формой, потому что читаются только теми, кто не нашёл свою дверь.
+
+  ОРКЕСТРОВАННЫХ МОМЕНТОВ НОЛЬ. Полосы отвечают на наведение и нажатие,
+  сама страница не двигается. Шесть полос, каждая из которых что-то играет
+  при появлении, — это ровно тот эффект на каждой карточке, который запрещён.
+
+  ПОРЯДОК ПОЛОС: не по алфавиту и не по «важности вообще», а по тому, что
+  горит быстрее: арест счёта, уголовка, налоговая проверка, субсидиарка,
+  корпоративный спор, профилактика.
+
+  БЕЗ JS: скрипта в файле нет вообще.
+  ДВИЖЕНИЕ: только transform и opacity.
+-->
+<style>
+:root{
+  --band-a:#F4F5F3;   /* светлая полоса */
+  --band-b:#E7E9E5;   /* полоса потемнее: чередование задаёт ритм */
+  --ink:#16180F;
+  --soft:#56594C;
+  --edge:#D2D5CC;
+  --accent:#4D7C0F;   /* тёмный лайм, единственный акцент */
+  --on-accent:#F4F5F3;
+
+  --fs-micro:.8rem; --fs-body:1rem; --fs-h3:1.25rem;
+  --fs-h2:clamp(1.5625rem,5.5vw,2.4414rem);
+  --fs-h1:.8rem;      /* h1 в размере метки: полосы важнее названия услуги */
+
+  --r:0;
+  --disp:Corbel,'Segoe UI',Candara,system-ui,sans-serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --out:cubic-bezier(0.16,1,0.3,1);
+}
+@media (prefers-color-scheme:dark){
+  :root{--band-a:#14160F;--band-b:#1B1E16;--ink:#E9EBE3;--soft:#9AA08C;--edge:#2B2F25;
+    --accent:#A3D14A;--on-accent:#14160F}
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--band-a);color:var(--ink);
+  font:var(--fs-body)/1.6 var(--sans);overflow-wrap:break-word}
+.wrap{max-width:72rem;margin-inline:auto;padding-inline:clamp(1.1rem,4vw,3rem)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+
+.top{background:var(--ink);color:var(--band-a)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding-block:.8rem;min-height:3.5rem}
+.brand{font:600 var(--fs-body)/1.2 var(--disp);letter-spacing:.01em}
+.brand span{display:block;font:400 var(--fs-micro)/1.4 var(--sans);opacity:.72;
+  margin-top:.1rem}
+.tel{color:var(--band-a);text-decoration:none;font:600 var(--fs-body)/1.2 var(--sans);
+  white-space:nowrap;min-height:2.75rem;display:inline-flex;align-items:center;
+  transition:color 160ms ease}
+@media (hover:hover) and (pointer:fine){.tel:hover{color:var(--accent)}}
+
+/* ── Шесть полос ──────────────────────────────────────────────────────── */
+h1{font:600 var(--fs-h1)/1.4 var(--sans);margin:0 0 .8rem;color:var(--soft);
+  letter-spacing:.08em;text-transform:uppercase}
+.door{display:block;color:inherit;text-decoration:none;background:var(--band-a);
+  border-bottom:1px solid var(--edge);
+  /* Полоса отвечает на касание сдвигом содержимого, а не собственной
+     геометрией: анимировать padding или height запрещено, да и раскладку
+     шести полос это дёргало бы целиком. 200ms ease-out. */
+  transition:background-color 200ms ease}
+.door:nth-of-type(even){background:var(--band-b)}
+.door-in{display:grid;gap:.4rem 2.5rem;padding-block:clamp(1.6rem,4.5vw,2.6rem);
+  transition:transform 200ms var(--out)}
+@media (min-width:52rem){.door-in{grid-template-columns:1fr 20rem;align-items:baseline}}
+.door h2{font:600 var(--fs-h2)/1.08 var(--disp);margin:0;letter-spacing:-.02em}
+.door-tag{color:var(--soft);font-size:var(--fs-micro)}
+@media (min-width:52rem){.door-tag{text-align:right}}
+.door p{margin:.5rem 0 0;color:var(--soft);max-width:52ch}
+.door-go{display:inline-flex;align-items:center;min-height:2.75rem;margin-top:.8rem;
+  font-weight:600;color:var(--accent);border-bottom:2px solid var(--accent);
+  transition:opacity 200ms ease}
+@media (hover:hover) and (pointer:fine){
+  .door:hover .door-in{transform:translateX(.5rem)}
+  .door:hover{background:var(--ink);color:var(--band-a)}
+  .door:hover .door-tag,.door:hover p{color:var(--band-a);opacity:.78}
+  .door:hover .door-go{color:var(--accent);border-color:var(--accent)}
+}
+.door:active .door-in{transform:translateX(.5rem) scale(.995)}
+
+/* ── Секции между полосами и формой ───────────────────────────────────── */
+.sec{padding-block:clamp(2.4rem,6vw,3.6rem);border-bottom:1px solid var(--edge)}
+h3{font:600 var(--fs-h3)/1.3 var(--sans);margin:0;letter-spacing:-.01em}
+.sec > .wrap > h2,.sec h2{font:600 var(--fs-h3)/1.3 var(--disp);margin:0 0 1.4rem;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.work{margin:0;padding:0;list-style:none;display:grid;gap:1.6rem}
+@media (min-width:48rem){.work{grid-template-columns:1fr 1fr;gap:2rem 3rem}}
+.work-lab{display:block;font-size:var(--fs-micro);color:var(--accent);font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:.35rem}
+.work p{margin:.4rem 0 0;color:var(--soft);max-width:52ch}
+
+.trust{display:flex;flex-wrap:wrap;gap:.5rem 2.4rem;margin:0;padding:0;list-style:none;
+  align-items:baseline}
+.trust b{font-weight:600}
+.trust span{color:var(--soft);font-size:var(--fs-micro)}
+
+.proof{display:grid;gap:1.6rem}
+@media (min-width:48rem){.proof{grid-template-columns:minmax(0,16rem) 1fr;gap:2.8rem}}
+.slot{border:1px dashed var(--soft);padding:1rem;color:var(--soft);
+  font-size:var(--fs-micro);margin:0}
+.slot-photo{aspect-ratio:3/4;display:flex;align-items:flex-end}
+.cases{margin:0;padding:0;list-style:none;display:grid;gap:.8rem}
+
+/* ── Форма: одна на все шесть дверей ──────────────────────────────────── */
+.lead{background:var(--ink);color:var(--band-a);padding-block:clamp(2.4rem,6vw,4rem)}
+.lead h2{color:var(--band-a);font:600 var(--fs-h2)/1.1 var(--disp);
+  letter-spacing:-.02em;text-transform:none;margin-bottom:.8rem}
+.prompt{margin:0 0 1.6rem;max-width:54ch;opacity:.82}
+.field{display:block;margin-bottom:1.1rem}
+.field > span{display:block;font-size:var(--fs-micro);margin-bottom:.4rem;opacity:.82}
+textarea,input[type=tel]{width:100%;display:block;background:transparent;
+  color:var(--band-a);border:1px solid var(--band-a);border-radius:var(--r);
+  padding:.8rem .9rem;font:400 var(--fs-body)/1.5 var(--sans);min-height:2.75rem;
+  transition:border-color 160ms ease}
+textarea{min-height:8rem;resize:vertical}
+textarea::placeholder,input::placeholder{color:var(--band-a);opacity:.6}
+.lead :focus-visible{outline-color:var(--accent)}
+.act{display:grid;gap:.9rem}
+@media (min-width:40rem){.act{grid-template-columns:1fr auto;align-items:end}}
+.send{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);
+  border-radius:var(--r);padding:.85rem 2rem;cursor:pointer;min-height:2.75rem;
+  font:600 var(--fs-body)/1 var(--sans);white-space:nowrap;
+  transition:transform 140ms var(--out)}
+.send:active{transform:scale(.98)}
+.note{margin:.9rem 0 0;font-size:var(--fs-micro);opacity:.82}
+
+footer{background:var(--ink);color:var(--band-a);padding-block:1.6rem 2.4rem;
+  font-size:var(--fs-micro)}
+.f-in{display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-content:space-between;
+  opacity:.82}
+footer a{color:var(--band-a);display:inline-flex;align-items:center;min-height:2.75rem}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">Митрагост<span>Юридическая антикризисная служба</span></div>
+    <a class="tel" href="tel:+79299922884">+7 929 992-28-84</a>
+  </div>
+</header>
+
+<main>
+  <a class="door" href="#lead">
+    <div class="wrap door-in">
+      <div>
+        <h1>Антикризисная юридическая защита бизнеса</h1>
+        <h2>Арест и блокировка счёта</h2>
+        <p>Платежи встали, деньги списывают, банк не объясняет причину.</p>
+        <span class="door-go">Описать эту ситуацию</span>
+      </div>
+      <span class="door-tag">Под ударом — оборотные деньги</span>
+    </div>
+  </a>
+  <a class="door" href="#lead">
+    <div class="wrap door-in">
+      <div>
+        <h2>Экономическая уголовка</h2>
+        <p>Мошенничество, злоупотребление, налоговые и должностные составы.</p>
+        <span class="door-go">Описать эту ситуацию</span>
+      </div>
+      <span class="door-tag">Под ударом — личная свобода</span>
+    </div>
+  </a>
+  <a class="door" href="#lead">
+    <div class="wrap door-in">
+      <div>
+        <h2>Налоговые споры и проверки</h2>
+        <p>Выездная проверка, требования, доначисления по итогам акта.</p>
+        <span class="door-go">Описать эту ситуацию</span>
+      </div>
+      <span class="door-tag">Под ударом — доначисления и пени</span>
+    </div>
+  </a>
+  <a class="door" href="#lead">
+    <div class="wrap door-in">
+      <div>
+        <h2>Субсидиарная ответственность</h2>
+        <p>Долги компании пытаются взыскать с директора или собственника лично.</p>
+        <span class="door-go">Описать эту ситуацию</span>
+      </div>
+      <span class="door-tag">Под ударом — личное имущество</span>
+    </div>
+  </a>
+  <a class="door" href="#lead">
+    <div class="wrap door-in">
+      <div>
+        <h2>Корпоративные споры</h2>
+        <p>Споры участников, защита доли и контроля, оспаривание решений.</p>
+        <span class="door-go">Описать эту ситуацию</span>
+      </div>
+      <span class="door-tag">Под ударом — контроль над компанией</span>
+    </div>
+  </a>
+  <a class="door" href="#lead">
+    <div class="wrap door-in">
+      <div>
+        <h2>Абонентское обслуживание</h2>
+        <p>Постоянный юрист на бизнесе: договоры, риски, проверки до проблем.</p>
+        <span class="door-go">Описать эту ситуацию</span>
+      </div>
+      <span class="door-tag">До кризиса — профилактика</span>
+    </div>
+  </a>
+
+  <section class="sec">
+    <div class="wrap">
+      <h2>Как устроена наша работа</h2>
+      <ul class="work">
+        <li><span class="work-lab">Сроки</span><h3>Смотрим документы в день обращения</h3>
+          <p>В кризисе решение нужно сегодня, а не после согласования регламентов.
+            Говорим, что делать в ближайшие часы, ещё до заключения договора.</p></li>
+        <li><span class="work-lab">Профиль</span><h3>Работаем там, где уже горит</h3>
+          <p>Не спокойное сопровождение, а дела, где наложен арест, подан иск,
+            назначена проверка или предъявлены требования лично к вам.</p></li>
+        <li><span class="work-lab">Активы</span><h3>Отделяем бизнес от личного имущества</h3>
+          <p>Выстраиваем защиту так, чтобы обязательства компании не дошли
+            до вашей квартиры, счетов и автомобиля.</p></li>
+        <li><span class="work-lab">Условия</span><h3>Стоимость и объём фиксируем до старта</h3>
+          <p>Вы понимаете, за что платите и какой исход реален. Без «оценим по ходу»
+            и открытых счётчиков.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <h2>Защита, когда всё против вас</h2>
+      <ul class="trust">
+        <li><b>С 2007 года</b> <span>ведём практику</span></li>
+        <li><b>Адвокат</b> <span>в кризисных делах</span></li>
+        <li><b>Москва</b> <span>и МО</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <h2>Как это работает на практике</h2>
+      <div class="proof">
+        <div>
+          <h3>Кто ведёт дела</h3>
+          <!-- TODO: портрет адвоката, 1200x1600 -->
+          <p class="slot slot-photo">{{ФОТО: адвокат, портрет 3:4}}</p>
+          <p class="slot">{{ФАКТ: ФИО полностью, статус в реестре, номер и палата, био}}</p>
+        </div>
+        <div>
+          <h3>Результаты дел</h3>
+          <ul class="cases">
+            <li class="slot">{{КЕЙС: снятие ареста по обеспечительным мерам — основание,
+              что оспорили, срок}}</li>
+            <li class="slot">{{КЕЙС: арест счетов приставами — что удалось
+              (снятие/снижение объёма), срок}}</li>
+            <li class="slot">{{КЕЙС: направление, проблема, действие, результат, срок}}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lead" id="lead">
+    <div class="wrap">
+      <h2>Опишите ситуацию</h2>
+      <p class="prompt">Опишите, что происходит. Если не знаете, к какому направлению
+        это относится, — просто расскажите своими словами.</p>
+      <form action="#" method="post">
+        <label class="field">
+          <span>Ваша ситуация</span>
+          <textarea name="situation" required minlength="10"
+            placeholder="Например: пришло требование из налоговой на 6 млн, счёт заблокирован…"></textarea>
+        </label>
+        <div class="act">
+          <label class="field">
+            <span>Телефон</span>
+            <input name="phone" type="tel" placeholder="+7 ___ ___-__-__">
+          </label>
+          <div class="field"><button class="send" type="submit">Отправить</button></div>
+        </div>
+        <p class="note">Реагируем в течение 30 минут</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap f-in">
+    <span>Митрагост, юридическая антикризисная служба</span>
+    <span>Москва и МО · <a href="tel:+79299922884">+7 929 992-28-84</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

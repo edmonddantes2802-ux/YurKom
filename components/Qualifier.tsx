@@ -1,17 +1,22 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
+import Link from 'next/link';
 import Button from '@/components/ui/Button';
 import { reachGoal, collectUtm } from '@/lib/analytics';
 import { SITUATION_MIN, SITUATION_MAX, PHONE_INPUT_MAX } from '@/lib/limits';
 import { hasPlausiblePhoneShape } from '@/lib/phone-hint';
 import { TELEGRAM_URL } from '@/lib/contacts';
+import { contactPromise } from '@/lib/working-hours';
 
 type Status = 'idle' | 'sending' | 'success' | 'error';
 
 // Нейтральные значения на случай, если посадочная их не переопределила.
 const DEFAULT_PLACEHOLDER = 'Например: что произошло, когда, какие суммы затронуты…';
-const DEFAULT_NOTE = 'Реагируем в течение 30 минут';
+// «В рабочее время» — не оговорка мелким шрифтом, а условие обещания: ночью
+// дежурства нет, и тридцать минут без этой приписки становятся недостоверной
+// рекламой (ч. 3 ст. 5 ФЗ-38).
+const DEFAULT_NOTE = 'Реагируем в течение 30 минут в рабочее время';
 
 export default function Qualifier({
   slug,
@@ -121,20 +126,30 @@ export default function Qualifier({
             и текст другие: «свяжемся с вами» без номера было бы обещанием,
             которое нечем выполнить. Вместо него — способ написать самому,
             кнопкой, а не сноской мелким шрифтом. */}
-        <div className="qualifier notched qualifier-success">
+        <div className="qualifier notched qualifier-success" role="status" aria-live="polite">
           {phone.trim() ? (
             <>
               <h2>Заявка отправлена</h2>
               <p className="qualifier-status success">
-                Мы изучим вашу ситуацию и свяжемся с вами в ближайшее время.
+                Заявка у нас. {contactPromise()}. Документы можно прислать заранее — с ними разбор
+                пойдёт быстрее.
               </p>
+              <a
+                className="btn btn-ghost qualifier-success-cta"
+                href={TELEGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => reachGoal('click_telegram')}
+              >
+                Прислать документы в Telegram
+              </a>
             </>
           ) : (
             <>
               <h2>Заявка принята</h2>
               <p className="qualifier-status qualifier-success-note">
-                Телефон вы не оставили — чтобы мы могли ответить, напишите нам в
-                Telegram. Там же можно сразу описать детали.
+                Телефон вы не оставили — чтобы мы могли ответить, напишите нам в Telegram. Там же
+                можно сразу описать детали.
               </p>
               <a
                 className="btn btn-primary qualifier-success-cta"
@@ -241,7 +256,21 @@ export default function Qualifier({
           </Button>
         </div>
 
-        {status === 'error' && <p className="qualifier-status error">{errorText}</p>}
+        {/* Согласие стоит ПОД кнопкой, а не отдельным чекбоксом: форма уже
+            просит рассказать обстоятельства дела, и ещё одна галочка перед
+            отправкой добавляет шаг человеку, который в кризисе. Уведомление и
+            ссылка на политику — это минимум, при котором отправка заявки
+            считается информированным согласием (ст. 9 152-ФЗ). */}
+        <p className="qualifier-consent">
+          Отправляя заявку, вы соглашаетесь с{' '}
+          <Link href="/privacy">политикой обработки персональных данных</Link>.
+        </p>
+
+        {/* role="status" + aria-live: ошибка отправки должна быть озвучена
+            скринридером, иначе для незрячего форма просто «не срабатывает». */}
+        <div role="status" aria-live="polite">
+          {status === 'error' && <p className="qualifier-status error">{errorText}</p>}
+        </div>
       </form>
     </div>
   );

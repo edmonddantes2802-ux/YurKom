@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Стиль 01 — Полоса</title>
+
+<!--
+  НАПРАВЛЕНИЕ: «Полоса» — светлый.
+
+  ПАЛИТРА (6):
+    --paper   #F6F7F8  холодная бумага
+    --raise   #FFFFFF  белые панели и поля
+    --ink     #1A1D21  основной текст
+    --muted   #565C63  приглушённый текст
+    --accent  #0B5FD0  рабочий синий: ссылки, кнопка
+    --signal  #B02418  красный: только там, где счёт идёт на дни
+
+  ШРИФТОВАЯ ПАРА: заголовки — системный гротеск (Segoe UI / Helvetica) плотным
+  начертанием; текст — Georgia. Инверсия привычного: гротеск сверху, антиква
+  в наборе, отчего страница читается как деловая записка, а не как реклама.
+
+  ХАРАКТЕР — РИТМ РАЗДЕЛИТЕЛЕЙ. Единственный приём, в который здесь вложено
+  всё: горизонтальные линейки трёх весов, и вес означает степень давления.
+  Красная полоса в 6px — «время работает против вас», чёрная в 2px — раздел,
+  волосяная — строка списка. Ни рамок, ни карточек, ни теней: вся структура
+  держится на линейках, и по их толщине видно, где горит.
+  ОТЛИЧИЕ ОТ ТРЁХ ОСТАЛЬНЫХ: тут характер несёт горизонталь, а не заголовок,
+  не число и не подача списка.
+-->
+
+<style>
+:root{
+  --paper:#F6F7F8;
+  --raise:#FFFFFF;
+  --ink:#1A1D21;
+  --muted:#565C63;
+  --accent:#0B5FD0;
+  --signal:#B02418;
+  --placeholder:#6A7078;
+  --on-accent:#FFFFFF;
+  --hair:#D5D9DD;
+  --rule:#1A1D21;
+
+  --f-head:'Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;
+  --f-body:Georgia,'Iowan Old Style','Times New Roman',serif;
+
+  --wrap:78rem;
+  --gap:clamp(1.25rem,4vw,3rem);
+  --step:clamp(2.75rem,6vw,4.5rem);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:var(--f-body);font-size:1rem;line-height:1.6;overflow-x:hidden;
+}
+h1,h2,h3{font-family:var(--f-head);font-weight:700;line-height:1.12;letter-spacing:-.02em}
+p{max-width:68ch}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+.wrap{max-width:var(--wrap);margin-inline:auto;padding-inline:var(--gap)}
+
+/* ---- Линейки трёх весов: единственный структурный приём файла ---------- */
+.band-hot{height:.375rem;background:var(--signal)}
+.band-sec{border-top:.125rem solid var(--rule)}
+.hair{border-top:1px solid var(--hair)}
+
+/* ---- Шапка ------------------------------------------------------------- */
+.top{background:var(--raise);border-bottom:1px solid var(--hair)}
+.top-in{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.75rem 1.5rem;padding-block:.9rem}
+.mark{font-family:var(--f-head);font-weight:700;font-size:1.2rem;letter-spacing:-.03em;color:var(--ink)}
+.mark:hover{color:var(--accent);text-decoration:none}
+.mark i{font-style:normal;font-weight:400;font-family:var(--f-body);font-size:.8125rem;color:var(--muted);display:block;letter-spacing:0}
+.top nav{display:flex;gap:1.25rem;align-items:baseline;font-family:var(--f-head);font-size:.875rem}
+.tel{color:var(--ink);font-weight:600}
+.tel:hover{color:var(--accent)}
+
+/* ---- Герой ------------------------------------------------------------- */
+.hero{background:var(--raise);padding-block:var(--step)}
+h1{font-size:clamp(2.3rem,6.4vw,4.6rem);max-width:16ch}
+.hero p{margin-top:1.25rem;max-width:56ch;color:var(--muted);font-size:1.0625rem}
+.facts{display:flex;flex-wrap:wrap;gap:0 2.5rem;margin-top:2rem;padding-top:1rem}
+.fact{padding-block:.4rem}
+.fact b{font-family:var(--f-head);font-size:1.05rem;font-weight:700;display:block;letter-spacing:-.01em}
+.fact span{font-size:.8125rem;color:var(--muted)}
+.hot-note{display:flex;gap:.75rem;align-items:baseline;margin-top:1.75rem;font-size:.9375rem;color:var(--signal);max-width:44ch}
+.hot-note::before{content:'';flex:0 0 1.75rem;height:.1875rem;background:var(--signal);transform:translateY(-.35em)}
+
+/* ---- Направления: строки, разделённые волосяными -------------------- */
+.dirs{padding-block:var(--step)}
+h2{font-size:clamp(1.5rem,3.2vw,2.15rem);max-width:22ch}
+.dir{display:grid;gap:.35rem 2.5rem;padding-block:1.15rem}
+@media (min-width:52rem){.dir{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:baseline}}
+.dir h3{font-size:1.0625rem;font-weight:700;line-height:1.35}
+.dir p{color:var(--muted);font-size:.9375rem;max-width:52ch}
+.dirs .dir:first-of-type{border-top:.125rem solid var(--rule)}
+
+/* ---- Как устроена работа ---------------------------------------------- */
+.work{background:var(--raise);padding-block:var(--step)}
+.work-list{margin-top:1.75rem}
+.work-item{display:grid;gap:.35rem 2rem;padding-block:1.35rem}
+@media (min-width:52rem){.work-item{grid-template-columns:9rem minmax(0,1fr)}}
+.work-tag{font-family:var(--f-head);font-size:.875rem;font-weight:700;color:var(--accent)}
+.work-item h3{font-size:1.0625rem}
+.work-item p{color:var(--muted);font-size:.9375rem;margin-top:.3rem}
+
+/* ---- Доказательство: размеченная заглушка ------------------------------ */
+.proof{padding-block:var(--step)}
+.slot{
+  border:.125rem dashed var(--hair);background:var(--raise);
+  padding:clamp(1.5rem,4vw,2.5rem);margin-top:1.5rem;
+}
+.slot h3{font-size:1rem}
+.slot p{color:var(--muted);font-size:.9375rem;margin-top:.5rem}
+.slot ul{margin:.75rem 0 0 1.1rem;color:var(--muted);font-size:.9375rem}
+.slot li{margin-top:.3rem}
+
+/* ---- Форма ------------------------------------------------------------- */
+.form-band{background:var(--raise);padding-block:var(--step)}
+.form-grid{display:grid;gap:var(--gap)}
+@media (min-width:56rem){.form-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
+.form-grid > div p{color:var(--muted);margin-top:.75rem;font-size:.9375rem}
+form{display:grid;gap:.9rem}
+label{font-family:var(--f-head);font-size:.8125rem;font-weight:600;display:block;margin-bottom:.35rem}
+textarea,input{
+  width:100%;background:var(--raise);color:var(--ink);
+  border:1px solid var(--muted);border-radius:0;padding:.8rem .9rem;
+  font-family:var(--f-body);font-size:1rem;
+}
+textarea{min-height:7rem;resize:vertical;line-height:1.5}
+::placeholder{color:var(--placeholder);opacity:1}
+textarea:focus,input:focus{border-color:var(--accent);border-width:.125rem}
+.hint{font-size:.875rem;color:var(--muted)}
+.btn,a.btn{
+  justify-self:start;background:var(--accent);color:var(--on-accent);
+  border:.125rem solid var(--accent);border-radius:0;
+  padding:.85rem 1.75rem;font-family:var(--f-head);font-weight:700;font-size:.9375rem;
+  cursor:pointer;text-decoration:none;
+}
+/* Селектор с тегом бьёт глобальное a:hover — цвет на кнопке не уводится. */
+.btn:hover,a.btn:hover{background:var(--ink);border-color:var(--ink);color:var(--on-accent);text-decoration:none}
+
+/* ---- Подвал ------------------------------------------------------------ */
+.foot{padding-block:var(--step) 2rem;font-size:.875rem;color:var(--muted)}
+.foot-grid{display:grid;gap:1.5rem;padding-top:1.5rem}
+@media (min-width:52rem){.foot-grid{grid-template-columns:1.5fr 1fr 1.2fr}}
+.foot b{font-family:var(--f-head);font-size:1.1rem;color:var(--ink);display:block;letter-spacing:-.02em}
+.foot a{color:var(--muted)}
+.foot a:hover{color:var(--accent)}
+.foot-legal{margin-top:1.75rem;padding-top:1rem;font-size:.8125rem}
+.foot-legal p{margin-top:.35rem}
+.req{border-left:.125rem dashed var(--hair);padding-left:.85rem}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="mark" href="#">Митрагост<i>Юридическая антикризисная служба</i></a>
+    <nav>
+      <a class="tel" href="tel:+79299922884">+7 929 992-28-84</a>
+      <a href="https://t.me/mitragost_bot" target="_blank" rel="noopener noreferrer">Telegram</a>
+    </nav>
+  </div>
+</header>
+
+<div class="band-hot"></div>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1>Защита, когда всё против вас</h1>
+      <p>Работаем с ситуациями, где счёт идёт на дни: блокировки счетов, субсидиарная ответственность, налоговые споры, защита личных активов.</p>
+      <p class="hot-note">Каждый день ареста — сорванные платежи и уходящие контрагенты</p>
+      <div class="facts hair">
+        <div class="fact"><b>С 2007 года</b><span>ведём практику</span></div>
+        <div class="fact"><b>Адвокат</b><span>в кризисных делах</span></div>
+        <div class="fact"><b>Москва</b><span>и МО</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dirs">
+    <div class="wrap">
+      <h2>С чем к нам приходят</h2>
+      <div class="dir">
+        <h3>Арестовали счёт? Снимем арест и вернём доступ к деньгам</h3>
+        <p>Платежи не проходят: зарплата, налоги и расчёты с контрагентами встали</p>
+      </div>
+      <div class="dir hair">
+        <h3>Вас привлекают к субсидиарной ответственности? Защитим директора и личные активы</h3>
+        <p>Кредиторы или управляющий требуют взыскать долги компании лично с вас</p>
+      </div>
+      <div class="dir hair">
+        <h3>Назначили налоговую проверку или доначислили налоги? Защитим бизнес и оспорим требования</h3>
+        <p>ФНС назначила выездную или камеральную проверку, запросила документы</p>
+      </div>
+      <div class="dir hair">
+        <h3>Уголовное дело по экономической статье? Защита на каждом этапе — от доследственной проверки до суда</h3>
+        <p>Идёт доследственная проверка, вызывают на опрос или допрос</p>
+      </div>
+      <div class="dir hair">
+        <h3>Конфликт партнёров или спор о доле? Защитим ваши интересы в корпоративном конфликте</h3>
+        <p>Партнёр выводит активы и заключает сделки в обход вас</p>
+      </div>
+      <div class="dir hair">
+        <h3>Юридическое сопровождение бизнеса на абонентской основе — юротдел без штата</h3>
+        <p>Юрист нужен постоянно, а держать штатного — дорого и не всегда оправдано</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="work band-sec">
+    <div class="wrap">
+      <h2>Как устроена наша работа</h2>
+      <div class="work-list">
+        <div class="work-item hair">
+          <span class="work-tag">Сроки</span>
+          <div>
+            <h3>Смотрим документы в день обращения</h3>
+            <p>В кризисе решение нужно сегодня, а не после согласования регламентов. Говорим, что делать в ближайшие часы, ещё до заключения договора.</p>
+          </div>
+        </div>
+        <div class="work-item hair">
+          <span class="work-tag">Профиль</span>
+          <div>
+            <h3>Работаем там, где уже горит</h3>
+            <p>Не спокойное сопровождение, а дела, где наложен арест, подан иск, назначена проверка или предъявлены требования лично к вам.</p>
+          </div>
+        </div>
+        <div class="work-item hair">
+          <span class="work-tag">Активы</span>
+          <div>
+            <h3>Отделяем бизнес от личного имущества</h3>
+            <p>Выстраиваем защиту так, чтобы обязательства компании не дошли до вашей квартиры, счетов и автомобиля.</p>
+          </div>
+        </div>
+        <div class="work-item hair">
+          <span class="work-tag">Условия</span>
+          <div>
+            <h3>Стоимость и объём фиксируем до старта</h3>
+            <p>Вы понимаете, за что платите и какой исход реален. Без «оценим по ходу» и открытых счётчиков.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="proof">
+    <div class="wrap">
+      <h2>Как это работает на практике</h2>
+      <div class="slot">
+        <h3>Место под доказательство — данных в проекте нет</h3>
+        <p>Сюда встаёт один из трёх блоков, когда появятся подтверждённые данные:</p>
+        <ul>
+          <li>кейс в формате «проблема — действие — результат — срок» (пробел №2 в MITRAGOST-KB: четыре кейса ждут подтверждения исхода);</li>
+          <li>проверяемая цифра практики — не «N+ дел» и не «% выигранных», а то, что можно предъявить;</li>
+          <li>благодарственное письмо (пробел №5: разрешено «часть», список не назван).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-band band-sec" id="form">
+    <div class="wrap form-grid">
+      <div>
+        <h2>Опишите ситуацию</h2>
+        <p>Опишите, что происходит. Если не знаете, к какому направлению это относится, — просто расскажите своими словами.</p>
+      </div>
+      <form>
+        <div>
+          <label for="s">Ситуация</label>
+          <textarea id="s" name="situation" placeholder="Например: пришло требование из налоговой на 6 млн, счёт заблокирован…"></textarea>
+        </div>
+        <div>
+          <label for="p">Телефон</label>
+          <input id="p" name="phone" type="tel" placeholder="+7 929 992-28-84">
+        </div>
+        <p class="hint">Реагируем в течение 30 минут</p>
+        <button class="btn" type="submit">Получить оценку ситуации</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid band-sec">
+      <div>
+        <b>Митрагост</b>
+        <p>Юридическая антикризисная служба</p>
+      </div>
+      <div>
+        <p><a href="tel:+79299922884">+7 929 992-28-84</a></p>
+        <p><a href="https://t.me/mitragost_bot" target="_blank" rel="noopener noreferrer">Telegram</a></p>
+        <p>Москва и МО</p>
+      </div>
+      <div class="req">
+        <p>Реквизиты не заполнены — данных в проекте нет.</p>
+        <p>Сюда встают ИНН, ОГРН и юридический адрес (пробел №4) и регистрационный номер адвоката в реестре (пробел №1).</p>
+      </div>
+    </div>
+    <div class="foot-legal hair">
+      <p>© 2026 · Информация на сайте не является публичной офертой</p>
+      <p><a href="https://studiya-forma.ru/" target="_blank" rel="noopener noreferrer">Разработано в Студии FORMA</a></p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

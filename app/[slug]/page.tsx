@@ -12,6 +12,7 @@ import Cases from '@/components/Cases';
 import RepeatCTA from '@/components/RepeatCTA';
 import Steps from '@/components/Steps';
 import FAQ from '@/components/FAQ';
+import LawyerBlock from '@/components/LawyerBlock';
 import RelatedLandings from '@/components/RelatedLandings';
 import Footer from '@/components/Footer';
 
@@ -77,7 +78,7 @@ export default async function LandingPage({ params }: Props) {
       />
       <ScrollReveal />
       <Header />
-      <main>
+      <main id="main">
         <Hero landing={landing} />
         <Offer offer={landing.offer} railText={landing.offerRailText} />
         <Cases cases={landing.cases} />
@@ -87,7 +88,8 @@ export default async function LandingPage({ params }: Props) {
         <Steps steps={landing.steps} />
         {/* Обычно последний призыв перед футером даёт рельс FAQ. Если отвечать
             нечем и секция не рендерится, призыв возвращает CTA-полоса. */}
-        {hasFaq ? <FAQ faq={landing.faq} /> : <RepeatCTA />}
+        {hasFaq ? <FAQ faq={landing.faq} num="05" /> : <RepeatCTA />}
+        <LawyerBlock />
         <RelatedLandings landings={relatedLandings} />
       </main>
       <Footer />

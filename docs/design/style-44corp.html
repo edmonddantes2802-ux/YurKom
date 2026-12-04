@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Стиль 44 — Мандат</title>
+<!--
+  АУДИТОРИЯ: крупный бизнес и госслужащие высокого ранга.
+
+  СТИЛЬ ИЗ БАЗЫ ui-ux-pro-max: Flat design —
+  «2D, minimalist, bold colors, NO SHADOWS, clean lines, simple shapes,
+  TYPOGRAPHY-FOCUSED», Best For: «corporate, SaaS, cross-platform».
+  Ни одной тени, ни одного градиента, ни одной рамки-обводки на карточках:
+  разделяет только цвет плашки и вес шрифта.
+
+  РЕШЕНИЕ: «Мандат». Страница отвечает на вопрос, который корпоративный
+  доверитель задаёт третьим (после «кто вы» и «когда поздно»): ЧТО ИМЕННО
+  ВЫ БЕРЁТЕ НА СЕБЯ. Каждое направление показано не описанием проблемы,
+  а объёмом поручения: заголовок предложения и три пункта работ — дословно
+  offer.headline и offer.bullets из content/landings.ts.
+
+  Ни один из 43 предыдущих макетов не использовал offer целиком: в лучшем
+  случае брался один буллет.
+
+  ТОКЕНЫ: трёхслойная архитектура из скилла design-system.
+  ДВИЖЕНИЯ НЕТ. Скрипта нет.
+-->
+<style>
+:root{
+  /* ═══ СЛОЙ 1 — ПРИМИТИВЫ ════════════════════════════════════════════ */
+  --paper:#FFFFFF;
+  --sand-50:#F3F1EC;
+  --sand-200:#E2DED4;
+  --gray-600:#57544C;
+  --ink-900:#15140F;
+  --green-800:#0E4034;
+  --green-100:#DCEAE4;
+  --green-300:#6FB3A0;
+  --orange-700:#A84B12;
+  --orange-300:#E0A070;
+
+  --space-1:.25rem; --space-2:.5rem; --space-3:.75rem; --space-4:1rem;
+  --space-5:1.25rem; --space-6:1.5rem; --space-8:2rem; --space-10:2.5rem;
+  --space-12:3rem;
+
+  --text-xs:.8125rem; --text-sm:.9375rem; --text-base:1.0625rem;
+  --text-lg:1.3125rem; --text-xl:1.6875rem; --text-2xl:2.375rem;
+
+  --radius-none:0;
+
+  --font-ui:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;
+
+  /* ═══ СЛОЙ 2 — СЕМАНТИКА ════════════════════════════════════════════ */
+  --color-background:var(--sand-50);
+  --color-surface:var(--paper);
+  --color-foreground:var(--ink-900);
+  --color-muted:var(--gray-600);
+  --color-line:var(--sand-200);
+  --color-primary:var(--green-800);
+  --color-on-primary:var(--paper);
+  --color-primary-soft:var(--green-100);
+  --color-mark:var(--orange-700);
+
+  --spacing-section:var(--space-10);
+  --spacing-block:var(--space-6);
+
+  /* ═══ СЛОЙ 3 — КОМПОНЕНТНЫЕ ═════════════════════════════════════════ */
+  --tap-min:2.75rem;
+  --btn-bg:var(--color-primary);
+  --btn-fg:var(--color-on-primary);
+  --mandate-pad:var(--space-5);
+  --mandate-bg:var(--color-surface);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --color-background:#131210;
+    --color-surface:#1B1A17;
+    --color-foreground:#F2F0EA;
+    --color-muted:#A6A29A;
+    --color-line:#2B2925;
+    --color-primary:var(--green-300);
+    --color-on-primary:#131210;
+    --color-primary-soft:#16302A;
+    --color-mark:var(--orange-300);
+  }
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--color-background);color:var(--color-foreground);
+  font:var(--text-base)/1.6 var(--font-ui);overflow-wrap:break-word}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--color-mark);outline-offset:2px}
+.wrap{max-width:72rem;margin-inline:auto;padding-inline:var(--space-4)}
+@media (min-width:48rem){.wrap{padding-inline:var(--space-8)}}
+
+.top{background:var(--color-primary);color:var(--color-on-primary)}
+.top-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:var(--space-3);padding-block:var(--space-3);min-height:var(--tap-min)}
+.brand{font:700 var(--text-base)/1.2 var(--font-ui);letter-spacing:-.01em}
+.brand small{display:block;font:400 var(--text-xs)/1.4 var(--font-ui);opacity:.86;
+  margin-top:var(--space-1)}
+.top-tel{font:700 var(--text-base)/1 var(--font-ui);text-decoration:none;
+  white-space:nowrap;min-height:var(--tap-min);display:inline-flex;align-items:center}
+
+/* ── Первый экран: крупная типографика, ни одной тени ─────────────────── */
+.head{padding-block:var(--spacing-section) var(--spacing-block)}
+h1{font:700 var(--text-2xl)/1.1 var(--font-ui);margin:0;max-width:19ch;
+  letter-spacing:-.03em}
+.sub{margin:var(--space-4) 0 0;color:var(--color-muted);max-width:54ch;
+  font-size:var(--text-sm)}
+.slogan{margin:var(--space-5) 0 0;font:700 var(--text-lg)/1.3 var(--font-ui);
+  color:var(--color-mark);letter-spacing:-.015em}
+.creds{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-6);
+  margin:var(--space-5) 0 0;padding:0;list-style:none;font-size:var(--text-sm)}
+.creds b{font-weight:700}
+.creds span{color:var(--color-muted)}
+.creds .fill{color:var(--color-muted)}
+.acts{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-5)}
+.btn{display:inline-flex;align-items:center;justify-content:center;
+  min-height:var(--tap-min);padding:var(--space-3) var(--space-6);
+  background:var(--btn-bg);color:var(--btn-fg);border:0;
+  border-radius:var(--radius-none);font:700 var(--text-sm)/1 var(--font-ui);
+  text-decoration:none;cursor:pointer;transition:opacity 200ms ease}
+.btn--flat{--btn-bg:var(--color-primary-soft);--btn-fg:var(--color-primary)}
+@media (hover:hover) and (pointer:fine){.btn:hover{opacity:.86}}
+
+/* ── Мандаты: объём поручения по каждому направлению ─────────────────── */
+.sec{padding-block:var(--spacing-block)}
+.kicker{display:block;font:700 var(--text-xs)/1.4 var(--font-ui);
+  color:var(--color-mark);letter-spacing:.12em;text-transform:uppercase;
+  margin-bottom:var(--space-2)}
+h2{font:700 var(--text-xl)/1.2 var(--font-ui);margin:0 0 var(--spacing-block);
+  letter-spacing:-.025em}
+h3{font:700 var(--text-lg)/1.3 var(--font-ui);margin:0;letter-spacing:-.015em}
+
+.mandates{margin:0;padding:0;list-style:none;display:grid;gap:var(--space-3)}
+@media (min-width:56rem){.mandates{grid-template-columns:1fr 1fr}}
+.mandate{background:var(--mandate-bg);padding:var(--mandate-pad);
+  border-radius:var(--radius-none);height:100%;display:flex;flex-direction:column}
+.m-tag{display:block;font:700 var(--text-xs)/1.4 var(--font-ui);
+  color:var(--color-primary);letter-spacing:.06em;text-transform:uppercase;
+  margin-bottom:var(--space-2)}
+.m-head{margin:var(--space-2) 0 var(--space-3);color:var(--color-muted);
+  font-size:var(--text-sm)}
+.m-list{margin:0;padding:0;list-style:none;display:grid;gap:var(--space-2)}
+.m-list li{display:grid;grid-template-columns:1.25rem 1fr;gap:var(--space-2);
+  font-size:var(--text-sm)}
+.m-list b{font:700 var(--text-xs)/1.7 var(--font-ui);color:var(--color-mark)}
+.m-go{margin-top:auto;padding-top:var(--space-4);align-self:flex-start;
+  min-height:var(--tap-min);display:inline-flex;align-items:center;
+  font-weight:700;color:var(--color-primary);text-decoration:underline;
+  text-underline-offset:.25em}
+
+.order{margin:0;padding:0;list-style:none;display:grid;gap:var(--space-4)}
+@media (min-width:52rem){.order{grid-template-columns:repeat(2,1fr);gap:var(--space-6)}}
+.o-lab{display:block;font:700 var(--text-xs)/1.4 var(--font-ui);
+  color:var(--color-primary);letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:var(--space-1)}
+.order p{margin:var(--space-2) 0 0;color:var(--color-muted);font-size:var(--text-sm)}
+
+.slot{border:2px dashed var(--color-line);background:var(--color-surface);
+  padding:var(--space-3);color:var(--color-muted);font-size:var(--text-xs);margin:0}
+.slot--photo{aspect-ratio:3/4;display:flex;align-items:flex-end}
+.proof{display:grid;gap:var(--space-4)}
+@media (min-width:52rem){.proof{grid-template-columns:minmax(0,15rem) 1fr;gap:var(--space-8)}}
+.matters{margin:0;padding:0;list-style:none;display:grid;gap:var(--space-2)}
+
+/* ── Форма: плоская плашка, без рамок и теней ────────────────────────── */
+.lead{background:var(--color-primary);color:var(--color-on-primary);
+  padding-block:var(--spacing-section)}
+.lead h2,.lead .kicker{color:var(--color-on-primary)}
+.lead .kicker{opacity:.82}
+.form-grid{display:grid;gap:var(--space-5)}
+@media (min-width:52rem){.form-grid{grid-template-columns:1fr 1fr;gap:var(--space-8)}}
+.prompt{margin:0 0 var(--space-5);opacity:.86;max-width:48ch;font-size:var(--text-sm)}
+.field{display:block;margin-bottom:var(--space-4)}
+.field > span{display:block;font:700 var(--text-xs)/1.4 var(--font-ui);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:var(--space-2);
+  opacity:.86}
+textarea,input[type=tel]{width:100%;display:block;background:var(--color-on-primary);
+  color:var(--color-primary);border:0;border-radius:var(--radius-none);
+  padding:var(--space-3);font:400 var(--text-base)/1.55 var(--font-ui);
+  min-height:var(--tap-min)}
+textarea{min-height:7.5rem;resize:vertical}
+textarea::placeholder,input::placeholder{color:var(--color-primary);opacity:.62}
+.lead :focus-visible{outline-color:var(--color-on-primary)}
+.lead .btn{--btn-bg:var(--color-on-primary);--btn-fg:var(--color-primary)}
+.note{margin:var(--space-4) 0 0;font-size:var(--text-xs);opacity:.86}
+.side{margin:0;padding:0;list-style:none;display:grid;gap:var(--space-4)}
+.side div{display:grid;gap:var(--space-1)}
+.side .k{font:700 var(--text-xs)/1.4 var(--font-ui);letter-spacing:.1em;
+  text-transform:uppercase;opacity:.82}
+.side .v{font:700 var(--text-lg)/1.3 var(--font-ui)}
+.side a{text-decoration:none;min-height:var(--tap-min);display:inline-flex;
+  align-items:center}
+
+footer{padding-block:var(--space-5) var(--space-8);color:var(--color-muted);
+  font-size:var(--text-xs)}
+.f-in{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-8);
+  justify-content:space-between}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">Митрагост<small>Юридическая антикризисная служба</small></div>
+    <a class="top-tel" href="tel:+79299922884">+7 929 992-28-84</a>
+  </div>
+</header>
+
+<main>
+  <section class="wrap head">
+    <h1>Антикризисная юридическая защита бизнеса</h1>
+    <p class="sub">Работаем с ситуациями, где счёт идёт на дни: блокировки счетов,
+      субсидиарная ответственность, налоговые споры, защита личных активов.</p>
+    <p class="slogan">Защита, когда всё против вас</p>
+    <ul class="creds">
+      <li><b>Адвокат</b> <span>в кризисных делах</span></li>
+      <li><b>С 2007 года</b> <span>ведём практику</span></li>
+      <li><b>Москва</b> <span>и МО</span></li>
+      <li class="fill">{{ФАКТ: реестровый номер и палата}}</li>
+    </ul>
+    <div class="acts">
+      <a class="btn" href="tel:+79299922884">Позвонить</a>
+      <a class="btn btn--flat" href="#lead">Описать ситуацию</a>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Объём поручения</span>
+    <h2>С чем к нам приходят</h2>
+    <ul class="mandates">
+      <li><div class="mandate">
+        <span class="m-tag">Арест и блокировка счёта</span>
+        <h3>Разберём основание ареста и вернём план действий</h3>
+        <p class="m-head">Под ударом — оборотные деньги</p>
+        <ul class="m-list">
+          <li><b>01</b><span>Устанавливаем, кто и на каком основании ограничил счёт:
+            инспекция, пристав, суд или банк</span></li>
+          <li><b>02</b><span>Оспариваем обеспечительные меры и постановления,
+            сужаем арест до суммы требования</span></li>
+          <li><b>03</b><span>Ведём переписку с банком, инспекцией и приставом
+            до восстановления платежей</span></li>
+        </ul>
+        <a class="m-go" href="#lead">Обсудить это поручение</a>
+      </div></li>
+
+      <li><div class="mandate">
+        <span class="m-tag">Субсидиарная ответственность</span>
+        <h3>Разберём вашу ситуацию и покажем реальные риски</h3>
+        <p class="m-head">Под ударом — личное имущество</p>
+        <ul class="m-list">
+          <li><b>01</b><span>Анализ оснований: есть ли реальные риски привлечения
+            именно в вашем случае</span></li>
+          <li><b>02</b><span>Правовая позиция и стратегия защиты под конкретное дело</span></li>
+          <li><b>03</b><span>Сопровождение в суде и работа на снижение или снятие
+            требований</span></li>
+        </ul>
+        <a class="m-go" href="#lead">Обсудить это поручение</a>
+      </div></li>
+
+      <li><div class="mandate">
+        <span class="m-tag">Налоговые споры и проверки</span>
+        <h3>Разберём материалы проверки и выстроим линию защиты</h3>
+        <p class="m-head">Под ударом — доначисления и пени</p>
+        <ul class="m-list">
+          <li><b>01</b><span>Анализ акта и решения: где инспекция превысила полномочия
+            и нарушила процедуру</span></li>
+          <li><b>02</b><span>Возражения на акт, апелляционная жалоба и позиция для суда —
+            под ваше дело</span></li>
+          <li><b>03</b><span>Сопровождение проверки и спора с ФНС на каждом этапе</span></li>
+        </ul>
+        <a class="m-go" href="#lead">Обсудить это поручение</a>
+      </div></li>
+
+      <li><div class="mandate">
+        <span class="m-tag">Экономическая уголовка</span>
+        <h3>Вступим в дело и выстроим линию защиты с первого допроса</h3>
+        <p class="m-head">Под ударом — личная свобода</p>
+        <ul class="m-list">
+          <li><b>01</b><span>Анализ материалов: есть ли состав и где нарушены
+            процессуальные права</span></li>
+          <li><b>02</b><span>Защита на допросах, обысках и очных ставках,
+            работа со следствием</span></li>
+          <li><b>03</b><span>Правовая позиция на доследственной, следственной
+            и судебной стадии</span></li>
+        </ul>
+        <a class="m-go" href="#lead">Обсудить это поручение</a>
+      </div></li>
+
+      <li><div class="mandate">
+        <span class="m-tag">Корпоративные споры</span>
+        <h3>Разберём конфликт и выстроим стратегию защиты доли и контроля</h3>
+        <p class="m-head">Под ударом — контроль над компанией</p>
+        <ul class="m-list">
+          <li><b>01</b><span>Анализ ситуации: устав, корпоративный договор,
+            реальная расстановка сил</span></li>
+          <li><b>02</b><span>Стратегия: переговоры, обеспечительные меры,
+            оспаривание сделок и решений</span></li>
+          <li><b>03</b><span>Сопровождение в судах и на собраниях до разрешения
+            конфликта</span></li>
+        </ul>
+        <a class="m-go" href="#lead">Обсудить это поручение</a>
+      </div></li>
+
+      <li><div class="mandate">
+        <span class="m-tag">Абонентское обслуживание</span>
+        <h3>Постоянная правовая поддержка — как штатный юротдел, но без штата</h3>
+        <p class="m-head">До кризиса — профилактика</p>
+        <ul class="m-list">
+          <li><b>01</b><span>Проверка и подготовка договоров, консультации
+            по текущим вопросам</span></li>
+          <li><b>02</b><span>Претензионная работа, сопровождение сделок и проверок</span></li>
+          <li><b>03</b><span>Два формата: юридический аутсорсинг компании
+            и «Личный адвокат» для собственника</span></li>
+          <li><b>04</b><span>Фиксированный ежемесячный формат и одна команда,
+            знающая ваш бизнес</span></li>
+        </ul>
+        <a class="m-go" href="#lead">Обсудить это поручение</a>
+      </div></li>
+    </ul>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Условия</span>
+    <h2>Как устроена наша работа</h2>
+    <ul class="order">
+      <li><span class="o-lab">Сроки</span><h3>Смотрим документы в день обращения</h3>
+        <p>В кризисе решение нужно сегодня, а не после согласования регламентов.
+          Говорим, что делать в ближайшие часы, ещё до заключения договора.</p></li>
+      <li><span class="o-lab">Профиль</span><h3>Работаем там, где уже горит</h3>
+        <p>Не спокойное сопровождение, а дела, где наложен арест, подан иск,
+          назначена проверка или предъявлены требования лично к вам.</p></li>
+      <li><span class="o-lab">Активы</span><h3>Отделяем бизнес от личного имущества</h3>
+        <p>Выстраиваем защиту так, чтобы обязательства компании не дошли
+          до вашей квартиры, счетов и автомобиля.</p></li>
+      <li><span class="o-lab">Условия</span><h3>Стоимость и объём фиксируем до старта</h3>
+        <p>Вы понимаете, за что платите и какой исход реален. Без «оценим по ходу»
+          и открытых счётчиков.</p></li>
+    </ul>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Дела</span>
+    <h2>Как это работает на практике</h2>
+    <div class="proof">
+      <div>
+        <!-- TODO: портрет адвоката, 1200x1600 -->
+        <p class="slot slot--photo">{{ФОТО: адвокат, портрет 3:4}}</p>
+      </div>
+      <div>
+        <ul class="matters">
+          <li class="slot">{{КЕЙС: снятие ареста по обеспечительным мерам — основание,
+            что оспорили, срок}}</li>
+          <li class="slot">{{КЕЙС: арест счетов приставами — что удалось
+            (снятие/снижение объёма), срок}}</li>
+          <li class="slot">{{КЕЙС: направление, проблема, действие, результат, срок}}</li>
+          <li class="slot">{{ФАКТ: ФИО, статус в реестре, номер и палата, био}}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="lead" id="lead">
+    <div class="wrap">
+      <span class="kicker">Обращение</span>
+      <h2>Опишите ситуацию</h2>
+      <div class="form-grid">
+        <form action="#" method="post">
+          <p class="prompt">Опишите, что происходит. Если не знаете, к какому
+            направлению это относится, — просто расскажите своими словами.</p>
+          <label class="field">
+            <span>Ваша ситуация</span>
+            <textarea name="situation" required minlength="10"
+              placeholder="Например: пришло требование из налоговой на 6 млн, счёт заблокирован…"></textarea>
+          </label>
+          <label class="field">
+            <span>Телефон</span>
+            <input name="phone" type="tel" placeholder="+7 ___ ___-__-__">
+          </label>
+          <button class="btn" type="submit">Отправить</button>
+          <p class="note">Реагируем в течение 30 минут</p>
+        </form>
+        <ul class="side">
+          <li><div><span class="k">Телефон</span>
+            <a class="v" href="tel:+79299922884">+7 929 992-28-84</a></div></li>
+          <li><div><span class="k">Ответ</span><span class="v">В течение 30 минут</span></div></li>
+          <li><div><span class="k">Юрисдикция</span><span class="v">Москва и МО</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap f-in">
+    <span>Митрагост, юридическая антикризисная служба</span>
+    <span>Москва и МО</span>
+  </div>
+</footer>
+
+</body>
+</html>

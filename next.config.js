@@ -19,6 +19,44 @@ const nextConfig = {
      */
     isrFlushToDisk: false,
   },
+
+  /**
+   * Заголовки безопасности.
+   *
+   * CSP здесь СОЗНАТЕЛЬНО нет: Next вставляет инлайновые скрипты (гидрация,
+   * счётчик Метрики), и рабочая политика требует nonce, то есть перевода
+   * страниц с SSG на динамический рендер. Это отдельное решение с ценой
+   * (теряется статика), поэтому политика не добавлена наспех «чтобы было»:
+   * полурабочий CSP либо ломает сайт, либо ничего не запрещает.
+   *
+   * Остальное — дешёвое и без побочных эффектов:
+   * - nosniff: браузер не угадывает тип файла, подменённый .txt не станет .js;
+   * - DENY во фрейме: сайт нельзя подставить в iframe и подменить форму
+   *   заявки чужой (кликджекинг);
+   * - Referrer-Policy: адрес страницы с utm не утекает на сторонние сайты
+   *   целиком, при переходах наружу отдаётся только origin;
+   * - Permissions-Policy: камера, микрофон, геолокация и оплата не нужны
+   *   ни одному сценарию сайта;
+   * - HSTS: год только по https, включая поддомены. На http браузер заголовок
+   *   игнорирует, локальной разработке он не мешает.
+   */
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+          },
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+        ],
+      },
+    ];
+  },
 };
 
 module.exports = nextConfig;

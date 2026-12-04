@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Стиль 31 — Оглавление</title>
+<!--
+  РЕШЕНИЕ: «Оглавление». Первый экран — содержание самой страницы: шесть
+  строк-ссылок на шесть разделов ниже. Направления работают и как навигация,
+  и как содержание одновременно. Ни в одном из 26 предыдущих у страницы не
+  было оглавления: везде предполагалось, что человек листает подряд.
+
+  ЗАЧЕМ ЭТО ЗДЕСЬ: человек в стрессе не читает по порядку, он ищет своё.
+  Оглавление даёт найти свою ситуацию за одно движение и не листать чужие.
+
+  ГДЕ ЧТО ЖИВЁТ: оглавление и телефон — первый экран; шесть разделов —
+  тело страницы, у каждого свой якорь; порядок работы и доказательство
+  замыкают; форма — последний пункт оглавления, до неё доходят ссылкой.
+
+  ОРКЕСТРОВАННЫХ МОМЕНТОВ НОЛЬ. Раздел, на который перешли по якорю,
+  помечается через :target — это отклик на действие, а не собственное
+  движение страницы. Последовательности при загрузке нет, раскрытий нет.
+
+  БЕЗ JS: скрипта в файле нет вообще. Оглавление — обычные якорные ссылки:
+  работают без скрипта, попадают в Tab, открываются в новой вкладке.
+  ДВИЖЕНИЕ: только transform и цвет.
+-->
+<style>
+:root{
+  --paper:#FAFAFA;
+  --ink:#101010;
+  --soft:#5A5A5A;
+  --edge:#E5E5E5;
+  --accent:#C2410C;   /* жжёный оранжевый, единственный акцент */
+  --on-accent:#FAFAFA;
+
+  --fs-micro:.8rem; --fs-body:1rem; --fs-h3:1.25rem;
+  --fs-h2:clamp(1.5625rem,4.6vw,2.1rem);
+  --fs-h1:clamp(1.5625rem,4vw,1.9531rem);
+
+  --r:0;
+  --disp:'Century Gothic',Questrial,'Segoe UI',system-ui,sans-serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --num:'Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
+  --out:cubic-bezier(0.16,1,0.3,1);
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#0F0F0F;--ink:#F0F0F0;--soft:#9C9C9C;--edge:#242424;
+    --accent:#FB8B4C;--on-accent:#0F0F0F}
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:var(--fs-body)/1.6 var(--sans);overflow-wrap:break-word}
+.wrap{max-width:64rem;margin-inline:auto;padding-inline:clamp(1.1rem,4vw,2.6rem)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.top{border-bottom:1px solid var(--ink)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding-block:.85rem;min-height:3.5rem}
+.brand{font:600 var(--fs-body)/1.2 var(--disp);letter-spacing:.02em}
+.brand span{display:block;font:400 var(--fs-micro)/1.4 var(--sans);color:var(--soft);
+  letter-spacing:0;margin-top:.1rem}
+.tel{color:var(--ink);text-decoration:none;font:600 var(--fs-body)/1.2 var(--sans);
+  white-space:nowrap;min-height:2.75rem;display:inline-flex;align-items:center;
+  transition:color 160ms ease}
+@media (hover:hover) and (pointer:fine){.tel:hover{color:var(--accent)}}
+
+/* ── Первый экран: оглавление ─────────────────────────────────────────── */
+.toc{padding-block:clamp(1.6rem,4.5vw,2.8rem) clamp(2rem,5vw,3rem)}
+h1{font:400 var(--fs-h1)/1.25 var(--disp);margin:0;max-width:26ch}
+.lede{margin:.9rem 0 1.8rem;color:var(--soft);max-width:54ch}
+.toc ol{margin:0;padding:0;list-style:none;border-top:1px solid var(--ink)}
+.toc li{border-bottom:1px solid var(--edge)}
+.toc a{display:grid;grid-template-columns:2.6rem 1fr auto;gap:.6rem 1rem;
+  align-items:baseline;min-height:2.75rem;padding-block:.85rem;
+  color:inherit;text-decoration:none;
+  /* Отклик на касание — сдвиг содержимого. Раскладка не пересчитывается. */
+  transition:transform 180ms var(--out),color 180ms ease}
+.toc-n{font:400 var(--fs-micro)/1.7 var(--num);color:var(--soft)}
+.toc-t{font-weight:600}
+.toc-tag{color:var(--soft);font-size:var(--fs-micro);grid-column:2/-1}
+@media (min-width:44rem){.toc-tag{grid-column:auto;text-align:right}}
+@media (hover:hover) and (pointer:fine){
+  .toc a:hover{transform:translateX(.4rem);color:var(--accent)}
+}
+.toc a:active{transform:translateX(.4rem) scale(.997)}
+.toc-call{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;
+  margin-top:1.6rem;background:var(--accent);color:var(--on-accent);
+  border:1px solid var(--accent);border-radius:var(--r);padding:.8rem 1.8rem;
+  text-decoration:none;font:600 var(--fs-body)/1 var(--sans);
+  transition:transform 140ms var(--out)}
+.toc-call:active{transform:scale(.98)}
+
+/* ── Шесть разделов ───────────────────────────────────────────────────── */
+.part{border-top:1px solid var(--edge);padding-block:clamp(1.8rem,4.5vw,2.6rem);
+  scroll-margin-top:1rem;border-left:3px solid transparent;
+  padding-left:clamp(0rem,2vw,1rem);
+  transition:border-color 200ms ease}
+/* Раздел, на который перешли по якорю, помечается. Отклик на действие. */
+.part:target{border-left-color:var(--accent)}
+.part:target h2{color:var(--accent)}
+h2{font:600 var(--fs-h2)/1.16 var(--disp);margin:0;letter-spacing:-.01em;
+  transition:color 200ms ease}
+.part-tag{display:block;color:var(--soft);font-size:var(--fs-micro);margin-bottom:.3rem}
+.part p{margin:.6rem 0 0;color:var(--soft);max-width:58ch}
+.part-back{display:inline-flex;align-items:center;min-height:2.75rem;margin-top:.8rem;
+  font-size:var(--fs-micro);color:var(--soft);text-decoration:none;
+  border-bottom:1px solid var(--edge)}
+@media (hover:hover) and (pointer:fine){.part-back:hover{color:var(--accent)}}
+
+/* ── Замыкающие блоки ─────────────────────────────────────────────────── */
+.sec{border-top:1px solid var(--ink);padding-block:clamp(2rem,5vw,3rem);
+  scroll-margin-top:1rem}
+h3{font:600 var(--fs-h3)/1.3 var(--sans);margin:0;letter-spacing:-.01em}
+.work{margin:0;padding:0;list-style:none;display:grid;gap:1.5rem}
+@media (min-width:48rem){.work{grid-template-columns:1fr 1fr;gap:1.8rem 2.6rem}}
+.work-lab{display:block;font:400 var(--fs-micro)/1.4 var(--num);color:var(--accent);
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:.3rem}
+.work p{margin:.35rem 0 0;color:var(--soft);max-width:50ch}
+
+.proof{display:grid;gap:1.4rem}
+@media (min-width:52rem){.proof{grid-template-columns:minmax(0,15rem) 1fr;gap:2.6rem}}
+.slot{border:1px dashed var(--soft);padding:.9rem;color:var(--soft);
+  font:400 var(--fs-micro)/1.55 var(--num);margin:0}
+.slot-photo{aspect-ratio:3/4;display:flex;align-items:flex-end}
+.cases{margin:0;padding:0;list-style:none;display:grid;gap:.7rem}
+.trust{display:flex;flex-wrap:wrap;gap:.5rem 2.4rem;margin:1.2rem 0 0;padding:0;
+  list-style:none;align-items:baseline}
+.trust b{font-weight:600}
+.trust span{color:var(--soft);font-size:var(--fs-micro)}
+
+.prompt{margin:0 0 1.4rem;color:var(--soft);max-width:54ch}
+.field{display:block;margin-bottom:1rem}
+.field > span{display:block;font:400 var(--fs-micro)/1.4 var(--num);color:var(--soft);
+  letter-spacing:.06em;text-transform:uppercase;margin-bottom:.35rem}
+textarea,input[type=tel]{width:100%;display:block;background:var(--paper);color:var(--ink);
+  border:1px solid var(--soft);border-radius:var(--r);padding:.8rem .9rem;
+  font:400 var(--fs-body)/1.5 var(--sans);min-height:2.75rem;
+  transition:border-color 160ms ease}
+textarea{min-height:8rem;resize:vertical}
+textarea:focus,input[type=tel]:focus{border-color:var(--accent)}
+textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
+.act{display:grid;gap:.9rem}
+@media (min-width:40rem){.act{grid-template-columns:1fr auto;align-items:end}}
+.send{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);
+  border-radius:var(--r);padding:.8rem 2rem;cursor:pointer;min-height:2.75rem;
+  font:600 var(--fs-body)/1 var(--sans);white-space:nowrap;
+  transition:transform 140ms var(--out)}
+.send:active{transform:scale(.98)}
+.note{margin:.9rem 0 0;font-size:var(--fs-micro);color:var(--soft)}
+
+footer{border-top:1px solid var(--ink);padding-block:1.8rem 2.4rem;color:var(--soft);
+  font-size:var(--fs-micro)}
+.f-in{display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-content:space-between}
+footer a{color:var(--ink);display:inline-flex;align-items:center;min-height:2.75rem}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">Митрагост<span>Юридическая антикризисная служба</span></div>
+    <a class="tel" href="tel:+79299922884">+7 929 992-28-84</a>
+  </div>
+</header>
+
+<main>
+  <section class="wrap toc" id="toc">
+    <h1>Антикризисная юридическая защита бизнеса</h1>
+    <p class="lede">Работаем с ситуациями, где счёт идёт на дни: блокировки счетов,
+      субсидиарная ответственность, налоговые споры, защита личных активов.
+      Найдите свою ситуацию.</p>
+    <ol>
+      <li><a href="#d1"><span class="toc-n">01</span>
+        <span class="toc-t">Арест и блокировка счёта</span>
+        <span class="toc-tag">Под ударом — оборотные деньги</span></a></li>
+      <li><a href="#d2"><span class="toc-n">02</span>
+        <span class="toc-t">Субсидиарная ответственность</span>
+        <span class="toc-tag">Под ударом — личное имущество</span></a></li>
+      <li><a href="#d3"><span class="toc-n">03</span>
+        <span class="toc-t">Налоговые споры и проверки</span>
+        <span class="toc-tag">Под ударом — доначисления и пени</span></a></li>
+      <li><a href="#d4"><span class="toc-n">04</span>
+        <span class="toc-t">Экономическая уголовка</span>
+        <span class="toc-tag">Под ударом — личная свобода</span></a></li>
+      <li><a href="#d5"><span class="toc-n">05</span>
+        <span class="toc-t">Корпоративные споры</span>
+        <span class="toc-tag">Под ударом — контроль над компанией</span></a></li>
+      <li><a href="#d6"><span class="toc-n">06</span>
+        <span class="toc-t">Абонентское обслуживание</span>
+        <span class="toc-tag">До кризиса — профилактика</span></a></li>
+      <li><a href="#lead"><span class="toc-n">07</span>
+        <span class="toc-t">Опишите ситуацию</span>
+        <span class="toc-tag">Реагируем в течение 30 минут</span></a></li>
+    </ol>
+    <a class="toc-call" href="tel:+79299922884">Позвонить</a>
+  </section>
+
+  <section class="wrap part" id="d1">
+    <span class="part-tag">Под ударом — оборотные деньги</span>
+    <h2>Арест и блокировка счёта</h2>
+    <p>Платежи встали, деньги списывают, банк не объясняет причину.</p>
+    <a class="part-back" href="#toc">К оглавлению</a>
+  </section>
+  <section class="wrap part" id="d2">
+    <span class="part-tag">Под ударом — личное имущество</span>
+    <h2>Субсидиарная ответственность</h2>
+    <p>Долги компании пытаются взыскать с директора или собственника лично.</p>
+    <a class="part-back" href="#toc">К оглавлению</a>
+  </section>
+  <section class="wrap part" id="d3">
+    <span class="part-tag">Под ударом — доначисления и пени</span>
+    <h2>Налоговые споры и проверки</h2>
+    <p>Выездная проверка, требования, доначисления по итогам акта.</p>
+    <a class="part-back" href="#toc">К оглавлению</a>
+  </section>
+  <section class="wrap part" id="d4">
+    <span class="part-tag">Под ударом — личная свобода</span>
+    <h2>Экономическая уголовка</h2>
+    <p>Мошенничество, злоупотребление, налоговые и должностные составы.</p>
+    <a class="part-back" href="#toc">К оглавлению</a>
+  </section>
+  <section class="wrap part" id="d5">
+    <span class="part-tag">Под ударом — контроль над компанией</span>
+    <h2>Корпоративные споры</h2>
+    <p>Споры участников, защита доли и контроля, оспаривание решений.</p>
+    <a class="part-back" href="#toc">К оглавлению</a>
+  </section>
+  <section class="wrap part" id="d6">
+    <span class="part-tag">До кризиса — профилактика</span>
+    <h2>Абонентское обслуживание</h2>
+    <p>Постоянный юрист на бизнесе: договоры, риски, проверки до проблем.</p>
+    <a class="part-back" href="#toc">К оглавлению</a>
+  </section>
+
+  <section class="wrap sec">
+    <h2>Как устроена наша работа</h2>
+    <ul class="work">
+      <li><span class="work-lab">Сроки</span><h3>Смотрим документы в день обращения</h3>
+        <p>В кризисе решение нужно сегодня, а не после согласования регламентов.
+          Говорим, что делать в ближайшие часы, ещё до заключения договора.</p></li>
+      <li><span class="work-lab">Профиль</span><h3>Работаем там, где уже горит</h3>
+        <p>Не спокойное сопровождение, а дела, где наложен арест, подан иск,
+          назначена проверка или предъявлены требования лично к вам.</p></li>
+      <li><span class="work-lab">Активы</span><h3>Отделяем бизнес от личного имущества</h3>
+        <p>Выстраиваем защиту так, чтобы обязательства компании не дошли
+          до вашей квартиры, счетов и автомобиля.</p></li>
+      <li><span class="work-lab">Условия</span><h3>Стоимость и объём фиксируем до старта</h3>
+        <p>Вы понимаете, за что платите и какой исход реален. Без «оценим по ходу»
+          и открытых счётчиков.</p></li>
+    </ul>
+  </section>
+
+  <section class="wrap sec">
+    <h2>Как это работает на практике</h2>
+    <div class="proof">
+      <div>
+        <h3>Кто ведёт дела</h3>
+        <!-- TODO: портрет адвоката, 1200x1600 -->
+        <p class="slot slot-photo">{{ФОТО: адвокат, портрет 3:4}}</p>
+        <p class="slot">{{ФАКТ: ФИО полностью, статус в реестре, номер и палата, био}}</p>
+      </div>
+      <div>
+        <h3>Результаты дел</h3>
+        <ul class="cases">
+          <li class="slot">{{КЕЙС: снятие ареста по обеспечительным мерам — основание,
+            что оспорили, срок}}</li>
+          <li class="slot">{{КЕЙС: арест счетов приставами — что удалось
+            (снятие/снижение объёма), срок}}</li>
+          <li class="slot">{{КЕЙС: направление, проблема, действие, результат, срок}}</li>
+        </ul>
+        <ul class="trust">
+          <li><b>С 2007 года</b> <span>ведём практику</span></li>
+          <li><b>Адвокат</b> <span>в кризисных делах</span></li>
+          <li><b>Москва</b> <span>и МО</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="lead">
+    <h2>Опишите ситуацию</h2>
+    <p class="prompt">Опишите, что происходит. Если не знаете, к какому направлению
+      это относится, — просто расскажите своими словами.</p>
+    <form action="#" method="post">
+      <label class="field">
+        <span>Ваша ситуация</span>
+        <textarea name="situation" required minlength="10"
+          placeholder="Например: пришло требование из налоговой на 6 млн, счёт заблокирован…"></textarea>
+      </label>
+      <div class="act">
+        <label class="field">
+          <span>Телефон</span>
+          <input name="phone" type="tel" placeholder="+7 ___ ___-__-__">
+        </label>
+        <div class="field"><button class="send" type="submit">Отправить</button></div>
+      </div>
+      <p class="note">Реагируем в течение 30 минут</p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap f-in">
+    <span>Митрагост, юридическая антикризисная служба</span>
+    <span>Москва и МО · <a href="tel:+79299922884">+7 929 992-28-84</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

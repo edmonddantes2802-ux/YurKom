@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { SITE_URL } from '@/lib/site';
 import Metrika from '@/components/Metrika';
+import CookieConsent from '@/components/CookieConsent';
+import StickyCta from '@/components/StickyCta';
 // TODO: заменить на next/font/local, когда появятся файлы лицензированных шрифтов в /fonts.
 // Сейчас — Google-пара serif+grotesque с кириллицей, скачивается на этапе билда (self-hosted).
 import { Playfair_Display, Inter, JetBrains_Mono } from 'next/font/google';
@@ -71,7 +73,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ru" className={`${heading.variable} ${body.variable} ${mono.variable}`}>
       <body>
+        {/* Первая ссылка в документе: клавиатура и скринридер начинают с неё,
+            иначе до формы человек идёт через шапку и весь первый экран. */}
+        <a className="skip-link" href="#main">
+          Перейти к содержанию
+        </a>
         {children}
+        <StickyCta />
+        <CookieConsent />
         <Metrika />
       </body>
     </html>

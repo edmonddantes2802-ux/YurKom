@@ -15,7 +15,12 @@ export default function SectionRail({
   ctaLabel,
   showTelegram = false,
 }: {
-  num: string;
+  /**
+   * Номер секции. Необязателен намеренно: на посадочной он нумерует сценарий
+   * (02 — оффер, 05 — вопросы), а на главной, где секции другие, номер
+   * превратился бы в выдумку. Нет номера — рельс начинается с заголовка.
+   */
+  num?: string;
   title: string;
   text: string;
   ctaLabel: string;
@@ -23,9 +28,11 @@ export default function SectionRail({
 }) {
   return (
     <aside className="rail" data-reveal data-reveal-delay="2">
-      <span className="rail-num" aria-hidden="true">
-        {num}
-      </span>
+      {num && (
+        <span className="rail-num" aria-hidden="true">
+          {num}
+        </span>
+      )}
       <p className="rail-title">{title}</p>
       <p className="rail-text">{text}</p>
       <a href="#qualifier" className="rail-cta">

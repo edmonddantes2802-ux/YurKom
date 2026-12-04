@@ -22,7 +22,7 @@ export default function NotFoundScreen() {
     <>
       <ScrollReveal />
       <Header />
-      <main>
+      <main id="main">
         <section className="section">
           <div className="container">
             <div className="sec-head" data-reveal>

@@ -1,0 +1,346 @@
+/* =========================================================================
+   Прототип: четыре варианта оформления главной.
+   Файл живёт только на маршруте /design и подключается из app/design/page.tsx.
+   В прод не идёт: после выбора варианта его токены переносятся в блок :root
+   в app/globals.css, а этот файл удаляется.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   1. ГРАФИТ - текущая палитра проекта, но без техно-декора.
+   Токены не переопределяются: это база из globals.css.
+   ------------------------------------------------------------------------- */
+[data-theme='graphite'] {
+  /* только структура, см. блок ниже */
+}
+
+/* -------------------------------------------------------------------------
+   2. БУМАГА - светлый редакционный. Тёплая бумага, чернила, латунь.
+   Читается как печатный каталог, а не как интерфейс.
+   ------------------------------------------------------------------------- */
+[data-theme='paper'] {
+  --color-bg: #f3efe6;
+  --color-bg-elevated: #eae3d4;
+  --color-bg-card: #faf7f0;
+  --color-bg-input: #fdfbf6;
+  --color-bg-input-focus: #ffffff;
+  --color-border: #ddd3c0;
+  --color-border-strong: #c2b69c;
+  --color-text: #191610;
+  --color-text-body: #342f27;
+  --color-text-muted: #5d564a;
+  --color-text-faint: #6b6355;
+  --color-accent: #6a4e12;
+  --color-accent-hover: #533c0c;
+  --color-accent-dim: rgba(106, 78, 18, 0.32);
+  --color-accent-soft: rgba(106, 78, 18, 0.1);
+  --color-accent-faint: rgba(106, 78, 18, 0.07);
+  --color-accent-contrast: #fbf8f1;
+  --color-error: #a4342a;
+  --color-success: #6a4e12;
+  --color-header-bg: rgba(243, 239, 230, 0.92);
+
+  /* Плотнее, чем в тёмных вариантах: на светлом фоне большой воздух читается
+     не как роскошь, а как пустая страница. */
+  --section-gap: clamp(3.5rem, 6.5vw, 5.75rem);
+}
+
+/* Карточка формы на бумаге - почти белый лист с тонкой обводкой. Заливка
+   цветом страницы выглядела серой заплаткой. */
+[data-theme='paper'] .qualifier {
+  background: #fbf8f1;
+  border-color: #d9cebb;
+}
+
+[data-theme='paper'] .qualifier textarea,
+[data-theme='paper'] .qualifier input[type='tel'] {
+  background: #ffffff;
+}
+
+[data-theme='paper'] .hero h1 {
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  max-width: 17ch;
+}
+
+[data-theme='paper'] .hero-slogan { font-size: clamp(1.25rem, 2.1vw, 1.625rem); }
+
+[data-theme='paper'] .sec-head h2 { font-size: clamp(1.9rem, 4vw, 3rem); max-width: 20ch; }
+
+[data-theme='paper'] .service-card,
+[data-theme='paper'] .case-card {
+  border: 0;
+  border-top: 1px solid var(--color-border-strong);
+  background: transparent;
+  padding-inline: 0;
+}
+
+[data-theme='paper'] .service-card:hover { background: transparent; }
+
+/* -------------------------------------------------------------------------
+   3. БЮРО - светлый холодный, чернильно-синий. Строгая сетка, много воздуха.
+   Дорогая сдержанность без единого украшения.
+   ------------------------------------------------------------------------- */
+[data-theme='bureau'] {
+  --color-bg: #f4f4f1;
+  --color-bg-elevated: #e9e9e4;
+  --color-bg-card: #ffffff;
+  --color-bg-input: #ffffff;
+  --color-bg-input-focus: #ffffff;
+  --color-border: #d8d8d2;
+  --color-border-strong: #b6b6ae;
+  --color-text: #101010;
+  --color-text-body: #2b2b28;
+  --color-text-muted: #52524c;
+  --color-text-faint: #6a6a63;
+  --color-accent: #16324f;
+  --color-accent-hover: #0c2036;
+  --color-accent-dim: rgba(22, 50, 79, 0.28);
+  --color-accent-soft: rgba(22, 50, 79, 0.07);
+  --color-accent-faint: rgba(22, 50, 79, 0.05);
+  --color-accent-contrast: #ffffff;
+  --color-error: #a4342a;
+  --color-success: #16324f;
+  --color-header-bg: rgba(244, 244, 241, 0.94);
+  --section-gap: clamp(3.5rem, 6.5vw, 5.75rem);
+}
+
+[data-theme='bureau'] .qualifier {
+  background: #ffffff;
+  border-color: #d5d5cf;
+}
+
+[data-theme='bureau'] .qualifier textarea,
+[data-theme='bureau'] .qualifier input[type='tel'] {
+  background: #fafaf8;
+}
+
+[data-theme='bureau'] .hero h1 {
+  font-size: clamp(2.35rem, 5.2vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  max-width: 18ch;
+}
+
+[data-theme='bureau'] .kicker {
+  color: var(--color-text-muted);
+  letter-spacing: 0.2em;
+  font-size: 0.625rem;
+}
+
+[data-theme='bureau'] .kicker::after { background: linear-gradient(90deg, var(--color-border-strong), transparent); }
+
+[data-theme='bureau'] .hero-slogan::before { background: var(--color-text); }
+
+[data-theme='bureau'] .service-card { border-color: var(--color-border); border-radius: 0; }
+[data-theme='bureau'] .service-card:hover { border-color: var(--color-accent); background: var(--color-bg-card); }
+[data-theme='bureau'] .service-action { color: var(--color-accent); }
+[data-theme='bureau'] .service-tag { letter-spacing: 0.16em; }
+
+[data-theme='bureau'] .btn { border-radius: 0; }
+[data-theme='bureau'] .qualifier { border-radius: 0; box-shadow: none; }
+
+/* Карточка адвоката - белый лист на сером фоне: единственный «объект» на
+   странице, к которому должно тянуться внимание. */
+[data-theme='bureau'] .lawyer-card,
+[data-theme='paper'] .lawyer-card {
+  background: #ffffff;
+}
+
+/* -------------------------------------------------------------------------
+   4. НОЧЬ - тёмный без золота: костяной акцент, монохром, максимум
+   типографики и минимум интерфейса.
+   ------------------------------------------------------------------------- */
+[data-theme='night'] {
+  --color-bg: #0b0b0c;
+  --color-bg-elevated: #121213;
+  --color-bg-card: #121213;
+  --color-bg-input: #171719;
+  --color-bg-input-focus: #1d1d20;
+  --color-border: #26262a;
+  --color-border-strong: #3b3b41;
+  --color-text: #f4f2ee;
+  --color-text-body: #d5d2cb;
+  --color-text-muted: #9c9a95;
+  --color-text-faint: #86847f;
+  --color-accent: #e9e5dc;
+  --color-accent-hover: #ffffff;
+  --color-accent-dim: rgba(233, 229, 220, 0.22);
+  --color-accent-soft: rgba(233, 229, 220, 0.06);
+  --color-accent-faint: rgba(233, 229, 220, 0.04);
+  --color-accent-contrast: #0b0b0c;
+  --color-error: #d98a80;
+  --color-success: #e9e5dc;
+  --color-header-bg: rgba(11, 11, 12, 0.9);
+}
+
+[data-theme='night'] .hero h1 {
+  font-size: clamp(2.6rem, 6.2vw, 4.8rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  max-width: 16ch;
+}
+
+[data-theme='night'] .kicker { color: var(--color-text-faint); }
+[data-theme='night'] .kicker::after { background: linear-gradient(90deg, var(--color-border-strong), transparent); }
+
+[data-theme='night'] .service-card { border-radius: 0; background: transparent; }
+[data-theme='night'] .service-card:hover { background: var(--color-bg-elevated); transform: none; }
+[data-theme='night'] .service-action { color: var(--color-accent); }
+
+/* Каталог, а не карточки: две колонки с волосяными линиями вместо шести
+   плиток. Так монохром читается как справочник бюро, а не как набор
+   одинаковых блоков. */
+[data-theme='night'] .services-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+[data-theme='night'] .service-card {
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
+  padding: 2rem 1.75rem 2rem 0;
+}
+
+[data-theme='night'] .service-card:nth-child(2n) {
+  border-right: 0;
+  padding-left: 1.75rem;
+  padding-right: 0;
+}
+
+[data-theme='night'] .card,
+[data-theme='night'] .case-card,
+[data-theme='night'] .qualifier { border-radius: 0; }
+
+@media (max-width: 720px) {
+  [data-theme='night'] .services-grid { grid-template-columns: 1fr; }
+  [data-theme='night'] .service-card,
+  [data-theme='night'] .service-card:nth-child(2n) {
+    border-right: 0;
+    padding: 1.75rem 0;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Общая чистка для всех четырёх: убираем то, что читается как «сделал ИИ».
+   Угловые засечки, вертикальная штриховка героя, подъём карточек на наведении
+   и золотые подчёркивания логотипа - по отдельности мило, вместе это набор
+   признаков шаблона.
+   ------------------------------------------------------------------------- */
+[data-theme='paper'] .notched::before,
+[data-theme='paper'] .notched::after,
+[data-theme='bureau'] .notched::before,
+[data-theme='bureau'] .notched::after,
+[data-theme='night'] .notched::before,
+[data-theme='night'] .notched::after,
+[data-theme='graphite'] .notched::before,
+[data-theme='graphite'] .notched::after {
+  display: none;
+}
+
+[data-theme='paper'] .hero::before,
+[data-theme='bureau'] .hero::before,
+[data-theme='night'] .hero::before,
+[data-theme='graphite'] .hero::before {
+  display: none;
+}
+
+[data-theme] .service-card:hover { transform: none; }
+
+/* Пропорции первого экрана одинаковые во всех вариантах: колонка формы не уже
+   420px, иначе чипы «с чего начать» встают по одному в ряд, форма вырастает
+   на 80px и кнопка уезжает под сгиб. Различие вариантов - в типографике и
+   цвете, а не в геометрии. */
+@media (min-width: 1000px) {
+  [data-theme] .hero-grid { align-items: center; }
+}
+
+/* -------------------------------------------------------------------------
+   Панель выбора варианта. Служебная, в дизайн сайта не входит.
+   Шапка сайта фиксированная, поэтому панель тоже фиксируется сверху, а шапка
+   и первый экран сдвигаются вниз ровно на её высоту.
+   ------------------------------------------------------------------------- */
+body:has(.design-bar) { --design-bar-h: 52px; }
+
+@media (max-width: 640px) {
+  body:has(.design-bar) { --design-bar-h: 44px; }
+}
+
+.design-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 300;
+  background: #101012;
+  color: #f2f0ec;
+  border-bottom: 1px solid #2a2a2e;
+  font-family: var(--font-sans);
+}
+
+body:has(.design-bar) .site-header { top: var(--design-bar-h); }
+
+body:has(.design-bar) .hero {
+  padding-top: calc(var(--header-h) + var(--design-bar-h) + clamp(2.5rem, 6vw, 5.25rem));
+}
+
+.design-bar-inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0.75rem clamp(1.25rem, 5vw, 4rem);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.design-bar-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9a9a9f;
+  white-space: nowrap;
+}
+
+.design-bar-links {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.design-bar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid #33333a;
+  color: #d9d7d2;
+  font-size: 0.8125rem;
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.design-bar-link:hover { border-color: #6d6d76; color: #fff; }
+
+.design-bar-link[aria-current='true'] {
+  background: #f2f0ec;
+  border-color: #f2f0ec;
+  color: #101012;
+  font-weight: 600;
+}
+
+.design-bar-num {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  opacity: 0.65;
+}
+
+.design-bar-link[aria-current='true'] .design-bar-num { opacity: 0.8; }
+
+@media (max-width: 640px) {
+  .design-bar-inner { padding-block: 0.625rem; gap: 0.625rem; }
+  .design-bar-link { padding: 0.4rem 0.6rem; font-size: 0.75rem; }
+  .design-bar-label { display: none; }
+}

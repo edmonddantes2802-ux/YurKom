@@ -4,7 +4,14 @@ import { useState, useCallback, useId } from 'react';
 import SectionRail from '@/components/SectionRail';
 import { answeredFaq } from '@/lib/faq';
 
-export default function FAQ({ faq: rawFaq }: { faq: { q: string; a: string }[] }) {
+export default function FAQ({
+  faq: rawFaq,
+  num,
+}: {
+  faq: { q: string; a: string }[];
+  /** Номер секции в сценарии посадочной. На главной не передаётся. */
+  num?: string;
+}) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const baseId = useId();
 
@@ -55,7 +62,7 @@ export default function FAQ({ faq: rawFaq }: { faq: { q: string; a: string }[] }
           </div>
 
           <SectionRail
-            num="05"
+            num={num}
             title="Не нашли свой случай?"
             text="Ситуации редко совпадают дословно. Опишите свою — ответим по существу, а не шаблоном."
             ctaLabel="Описать ситуацию"

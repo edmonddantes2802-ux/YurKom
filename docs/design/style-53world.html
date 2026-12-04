@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Демо 53 — Главная задача дважды</title>
+<!--
+  ЗАИМСТВОВАННОЕ РЕШЕНИЕ: одна главная задача вынесена на страницу ДВАЖДЫ —
+  в шапке и отдельным блоком в теле, — и вокруг неё построено всё остальное.
+  ГДЕ НАБЛЮДАЛ: Freshfields (Великобритания, https://www.freshfields.com/) —
+  «Find a lawyer» стоит и в основной навигации, и отдельной вкладкой в
+  четырёхблочном модуле. Практик на главной нет вовсе: фирма решила, что
+  задача одна — найти нужного человека.
+
+  ЧТО МЕНЯЕТСЯ У НАС: у Митрагоста один юрист, поэтому «найти юриста»
+  бессмысленно. Главная задача другая — НАЙТИ СВОЮ СИТУАЦИЮ. Она и вынесена
+  дважды: строкой в шапке и полноразмерным блоком ниже. Всё остальное на
+  странице подчинено ей.
+
+  БЕЗ JS: шесть ситуаций — обычные якорные ссылки, свободное поле — обычная
+  форма. Скрипта в файле нет.
+
+  ТОКЕНЫ: трёхслойные. ДВИЖЕНИЯ НЕТ.
+-->
+<style>
+:root{
+  --paper:#FAFAF8; --white:#FFFFFF; --line:#E1E0D9;
+  --gray-600:#55544D; --ink-900:#15140F; --plum-800:#4A2340; --plum-50:#F0E7EE;
+  --s1:.25rem; --s2:.5rem; --s3:.75rem; --s4:1rem; --s5:1.25rem;
+  --s6:1.5rem; --s8:2rem; --s10:2.5rem;
+  --t-xs:.8125rem; --t-sm:.9375rem; --t-base:1.0625rem;
+  --t-lg:1.1875rem; --t-xl:1.5rem; --t-2xl:2.125rem;
+  --sans:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --bg:var(--paper); --surface:var(--white); --fg:var(--ink-900);
+  --muted:var(--gray-600); --rule:var(--line); --accent:var(--plum-800);
+  --accent-soft:var(--plum-50); --on-accent:var(--paper); --tap:2.75rem;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#121110;--surface:#191817;--fg:#F0EFEA;--muted:#A19F98;
+    --rule:#282723;--accent:#D9A6CB;--accent-soft:#2A1B26;--on-accent:#121110}
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:var(--t-base)/1.6 var(--sans);overflow-wrap:break-word}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:70rem;margin-inline:auto;padding-inline:var(--s4)}
+@media (min-width:48rem){.wrap{padding-inline:var(--s8)}}
+
+.top{border-bottom:1px solid var(--rule)}
+.top-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:var(--s3);padding-block:var(--s3);min-height:var(--tap)}
+.brand{font:600 var(--t-base)/1.2 var(--sans)}
+.brand small{display:block;font:400 var(--t-xs)/1.4 var(--sans);color:var(--muted);
+  margin-top:var(--s1)}
+.top-nav{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);margin:0;padding:0;
+  list-style:none;align-items:center;font-size:var(--t-sm)}
+.top-nav a{min-height:var(--tap);display:inline-flex;align-items:center;
+  text-decoration:none}
+/* Первое появление главной задачи. */
+.top-nav .task{background:var(--accent);color:var(--on-accent);
+  padding-inline:var(--s4);font-weight:600}
+
+.head{padding-block:var(--s8) var(--s5)}
+h1{font:700 var(--t-2xl)/1.16 var(--sans);margin:0;max-width:21ch;letter-spacing:-.02em}
+.sub{margin:var(--s4) 0 0;color:var(--muted);max-width:56ch;font-size:var(--t-sm)}
+
+/* ── ЗАИМСТВОВАНИЕ: главная задача отдельным блоком, второй раз ─────── */
+.task-block{background:var(--accent-soft);border-block:1px solid var(--rule)}
+.task-block .wrap{padding-block:var(--s6)}
+.task-block h2{margin:0 0 var(--s2);font:700 var(--t-xl)/1.25 var(--sans);
+  letter-spacing:-.02em}
+.task-block .lede{margin:0 0 var(--s5);color:var(--muted);font-size:var(--t-sm);
+  max-width:52ch}
+.situations{margin:0;padding:0;list-style:none;display:grid;gap:var(--s2)}
+@media (min-width:44rem){.situations{grid-template-columns:1fr 1fr}}
+@media (min-width:68rem){.situations{grid-template-columns:repeat(3,1fr)}}
+.situations a{display:block;background:var(--surface);border:1px solid var(--rule);
+  padding:var(--s4);text-decoration:none;height:100%;min-height:var(--tap);
+  transition:border-color 200ms ease}
+@media (hover:hover) and (pointer:fine){
+  .situations a:hover{border-color:var(--accent)}
+}
+.situations h3{margin:0;font:600 var(--t-lg)/1.3 var(--sans)}
+.situations p{margin:var(--s2) 0 0;color:var(--muted);font-size:var(--t-sm)}
+.situations .tag{display:block;color:var(--muted);font-size:var(--t-xs);
+  margin-bottom:var(--s1);letter-spacing:.04em;text-transform:uppercase}
+.task-else{margin:var(--s5) 0 0;font-size:var(--t-sm)}
+.task-else a{font-weight:600;text-underline-offset:.2em}
+
+.sec{padding-block:var(--s8);border-top:1px solid var(--rule)}
+h2{font:700 var(--t-xl)/1.25 var(--sans);margin:0 0 var(--s5);letter-spacing:-.02em}
+h3{font:600 var(--t-lg)/1.3 var(--sans);margin:0}
+.order{margin:0;padding:0;list-style:none;display:grid;gap:var(--s5)}
+@media (min-width:52rem){.order{grid-template-columns:1fr 1fr;gap:var(--s6) var(--s8)}}
+.o-lab{display:block;font-size:var(--t-xs);color:var(--accent);font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:var(--s1)}
+.order p{margin:var(--s2) 0 0;color:var(--muted);font-size:var(--t-sm);max-width:48ch}
+
+.slot{border:1px dashed var(--muted);background:var(--surface);padding:var(--s3);
+  color:var(--muted);font-size:var(--t-xs);margin:0}
+.slot--photo{aspect-ratio:3/4;display:flex;align-items:flex-end}
+.proof{display:grid;gap:var(--s4)}
+@media (min-width:52rem){.proof{grid-template-columns:minmax(0,14rem) 1fr;gap:var(--s8)}}
+.matters{margin:0;padding:0;list-style:none;display:grid;gap:var(--s2)}
+
+.field{display:block;margin-bottom:var(--s4)}
+.field > span{display:block;font-size:var(--t-xs);color:var(--muted);
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:var(--s2)}
+textarea,input[type=tel]{width:100%;display:block;background:var(--surface);
+  color:var(--fg);border:1px solid var(--muted);padding:var(--s3);
+  font:400 var(--t-base)/1.55 var(--sans);min-height:var(--tap)}
+textarea{min-height:7rem;resize:vertical}
+textarea::placeholder,input::placeholder{color:var(--muted);opacity:1}
+.send{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);
+  padding:var(--s3) var(--s6);cursor:pointer;min-height:var(--tap);
+  font:600 var(--t-sm)/1 var(--sans)}
+.note{margin:var(--s4) 0 0;font-size:var(--t-xs);color:var(--muted)}
+
+footer{border-top:1px solid var(--rule);padding-block:var(--s5) var(--s8);
+  color:var(--muted);font-size:var(--t-xs)}
+.f-in{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s8);justify-content:space-between}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;
+    animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">Митрагост<small>Юридическая антикризисная служба</small></div>
+    <ul class="top-nav">
+      <li><a class="task" href="#find">Найти свою ситуацию</a></li>
+      <li><a href="tel:+79299922884">+7 929 992-28-84</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <section class="wrap head">
+    <h1>Антикризисная юридическая защита бизнеса</h1>
+    <p class="sub">Работаем с ситуациями, где счёт идёт на дни: блокировки счетов,
+      субсидиарная ответственность, налоговые споры, защита личных активов.
+      Адвокат в кризисных делах, практика с 2007 года, Москва и МО.</p>
+  </section>
+
+  <section class="task-block" id="find">
+    <div class="wrap">
+      <h2>Найти свою ситуацию</h2>
+      <p class="lede">С чем к нам приходят. Выберите то, что происходит у вас,
+        или опишите словами, если своего в списке нет.</p>
+      <ul class="situations">
+        <li><a href="#lead"><span class="tag">Под ударом — оборотные деньги</span>
+          <h3>Арест и блокировка счёта</h3>
+          <p>Платежи встали, деньги списывают, банк не объясняет причину.</p></a></li>
+        <li><a href="#lead"><span class="tag">Под ударом — личное имущество</span>
+          <h3>Субсидиарная ответственность</h3>
+          <p>Долги компании пытаются взыскать с директора или собственника лично.</p></a></li>
+        <li><a href="#lead"><span class="tag">Под ударом — доначисления и пени</span>
+          <h3>Налоговые споры и проверки</h3>
+          <p>Выездная проверка, требования, доначисления по итогам акта.</p></a></li>
+        <li><a href="#lead"><span class="tag">Под ударом — личная свобода</span>
+          <h3>Экономическая уголовка</h3>
+          <p>Мошенничество, злоупотребление, налоговые и должностные составы.</p></a></li>
+        <li><a href="#lead"><span class="tag">Под ударом — контроль над компанией</span>
+          <h3>Корпоративные споры</h3>
+          <p>Споры участников, защита доли и контроля, оспаривание решений.</p></a></li>
+        <li><a href="#lead"><span class="tag">До кризиса — профилактика</span>
+          <h3>Абонентское обслуживание</h3>
+          <p>Постоянный юрист на бизнесе: договоры, риски, проверки до проблем.</p></a></li>
+      </ul>
+      <p class="task-else">Своего нет в списке? <a href="#lead">Опишите ситуацию
+        своими словами</a> — разберёмся, к какому направлению это относится.</p>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <h2>Как устроена наша работа</h2>
+    <ul class="order">
+      <li><span class="o-lab">Сроки</span><h3>Смотрим документы в день обращения</h3>
+        <p>В кризисе решение нужно сегодня, а не после согласования регламентов.
+          Говорим, что делать в ближайшие часы, ещё до заключения договора.</p></li>
+      <li><span class="o-lab">Профиль</span><h3>Работаем там, где уже горит</h3>
+        <p>Не спокойное сопровождение, а дела, где наложен арест, подан иск,
+          назначена проверка или предъявлены требования лично к вам.</p></li>
+      <li><span class="o-lab">Активы</span><h3>Отделяем бизнес от личного имущества</h3>
+        <p>Выстраиваем защиту так, чтобы обязательства компании не дошли
+          до вашей квартиры, счетов и автомобиля.</p></li>
+      <li><span class="o-lab">Условия</span><h3>Стоимость и объём фиксируем до старта</h3>
+        <p>Вы понимаете, за что платите и какой исход реален. Без «оценим по ходу»
+          и открытых счётчиков.</p></li>
+    </ul>
+  </section>
+
+  <section class="wrap sec">
+    <h2>Как это работает на практике</h2>
+    <div class="proof">
+      <div><!-- TODO: портрет адвоката, 1200x1600 -->
+        <p class="slot slot--photo">{{ФОТО: адвокат, портрет 3:4}}</p></div>
+      <div><ul class="matters">
+        <li class="slot">{{КЕЙС: снятие ареста по обеспечительным мерам — основание,
+          что оспорили, срок}}</li>
+        <li class="slot">{{КЕЙС: арест счетов приставами — что удалось
+          (снятие/снижение объёма), срок}}</li>
+        <li class="slot">{{ФАКТ: ФИО, статус в реестре, номер и палата, био}}</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="lead">
+    <h2>Опишите ситуацию</h2>
+    <p class="sub">Опишите, что происходит. Если не знаете, к какому направлению
+      это относится, — просто расскажите своими словами.</p>
+    <form action="#" method="post">
+      <label class="field"><span>Ваша ситуация</span>
+        <textarea name="situation" required minlength="10"
+          placeholder="Например: пришло требование из налоговой на 6 млн, счёт заблокирован…"></textarea></label>
+      <label class="field"><span>Телефон</span>
+        <input name="phone" type="tel" placeholder="+7 ___ ___-__-__"></label>
+      <button class="send" type="submit">Отправить</button>
+      <p class="note">Реагируем в течение 30 минут. Защита, когда всё против вас.</p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap f-in">
+    <span>Митрагост, юридическая антикризисная служба</span>
+    <span>Москва и МО</span>
+  </div>
+</footer>
+
+</body>
+</html>

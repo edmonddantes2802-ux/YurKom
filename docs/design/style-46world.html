@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Демо 46 — Полоса чисел</title>
+<!--
+  ЗАИМСТВОВАННОЕ РЕШЕНИЕ: полоса количественных показателей сразу под героем.
+  ГДЕ НАБЛЮДАЛ: Zhong Lun (КНР, https://www.zhonglun.com/en/) — «2270+
+  специалистов, 400+ партнёров, 24 практики, 19 отраслей, 17 офисов»;
+  Gibson Dunn (США, https://www.gibsondunn.com/) — «136 лет, 2200+ юристов,
+  23 офиса» прямо в первом экране. Оба начинают с масштаба.
+
+  ЧЕСТНЫЙ РЕЗУЛЬТАТ ПЕРЕНОСА: у Митрагоста таких чисел ТРИ, и все три —
+  не про масштаб. Правило в content/company.ts прямо запрещает «N+ дел»
+  и «% выигранных» как непроверяемое. Поэтому полоса здесь наполовину
+  состоит из размеченных пустых мест — и это не недоделка макета, а его
+  вывод: приём Zhong Lun и Gibson Dunn на этих данных не работает.
+  Чтобы он заработал, нужны проверяемые цифры, которых у практики пока нет.
+
+  ЧТО ИЗ ЭТОГО СЛЕДУЕТ: либо собрать проверяемые показатели (лет практики,
+  число инстанций, число регионов), либо отказаться от приёма совсем.
+  Выдумывать «более 500 дел» нельзя — это и запрещено в проекте, и на
+  корпоративной аудитории проверяется первым же звонком.
+
+  ТОКЕНЫ: трёхслойные. ДВИЖЕНИЯ НЕТ. Скрипта нет.
+-->
+<style>
+:root{
+  --paper:#F7F8FA; --white:#FFFFFF; --line:#DCE1E7;
+  --gray-600:#535C66; --ink-900:#0F1418; --blue-800:#12456E;
+  --s1:.25rem; --s2:.5rem; --s3:.75rem; --s4:1rem; --s5:1.25rem;
+  --s6:1.5rem; --s8:2rem; --s10:2.5rem;
+  --t-xs:.8125rem; --t-sm:.9375rem; --t-base:1rem;
+  --t-lg:1.1875rem; --t-xl:1.5rem; --t-2xl:2.125rem; --t-num:2.5rem;
+  --sans:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --mono:Consolas,'Cascadia Mono',Menlo,monospace;
+  --bg:var(--paper); --surface:var(--white); --fg:var(--ink-900);
+  --muted:var(--gray-600); --rule:var(--line); --accent:var(--blue-800);
+  --on-accent:var(--paper);
+  --tap:2.75rem;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0E1216;--surface:#151A20;--fg:#EDF1F5;--muted:#98A2AD;
+    --rule:#242B33;--accent:#6FB0DE;--on-accent:#0E1216}
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:var(--t-base)/1.55 var(--sans);overflow-wrap:break-word}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:70rem;margin-inline:auto;padding-inline:var(--s4)}
+@media (min-width:48rem){.wrap{padding-inline:var(--s8)}}
+
+.top{background:var(--accent);color:var(--on-accent)}
+.top-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:var(--s3);padding-block:var(--s3);min-height:var(--tap)}
+.brand{font:700 var(--t-base)/1.2 var(--sans)}
+.brand small{display:block;font:400 var(--t-xs)/1.4 var(--sans);opacity:.84;
+  margin-top:var(--s1)}
+.top a{font:700 var(--t-base)/1 var(--sans);text-decoration:none;white-space:nowrap;
+  min-height:var(--tap);display:inline-flex;align-items:center}
+
+.head{padding-block:var(--s10) var(--s6)}
+h1{font:700 var(--t-2xl)/1.15 var(--sans);margin:0;max-width:21ch;letter-spacing:-.025em}
+.sub{margin:var(--s4) 0 0;color:var(--muted);max-width:56ch;font-size:var(--t-sm)}
+
+/* ── ЗАИМСТВОВАНИЕ: полоса чисел ─────────────────────────────────────── */
+.figures{background:var(--surface);border-block:1px solid var(--rule)}
+.figures ul{margin:0;padding:var(--s6) 0;list-style:none;display:grid;
+  gap:var(--s5) var(--s4);grid-template-columns:repeat(2,1fr)}
+@media (min-width:52rem){.figures ul{grid-template-columns:repeat(5,1fr)}}
+.fig b{display:block;font:700 var(--t-num)/1 var(--sans);letter-spacing:-.03em;
+  color:var(--accent)}
+.fig span{display:block;font-size:var(--t-xs);color:var(--muted);margin-top:var(--s2);
+  letter-spacing:.04em;text-transform:uppercase}
+/* Пустое место — не украшение, а вывод: проверяемой цифры нет. */
+.fig--empty b{color:var(--muted);font-family:var(--mono);font-size:var(--t-lg);
+  font-weight:400;line-height:1.3}
+.figures-note{margin:0;padding-bottom:var(--s6);color:var(--muted);
+  font-size:var(--t-xs);max-width:70ch}
+
+.sec{padding-block:var(--s8);border-top:1px solid var(--rule)}
+h2{font:700 var(--t-xl)/1.25 var(--sans);margin:0 0 var(--s5);letter-spacing:-.02em}
+h3{font:600 var(--t-lg)/1.3 var(--sans);margin:0}
+.grid{margin:0;padding:0;list-style:none;display:grid;gap:var(--s3)}
+@media (min-width:48rem){.grid{grid-template-columns:1fr 1fr}}
+.grid a{display:block;background:var(--surface);border:1px solid var(--rule);
+  padding:var(--s4);text-decoration:none;min-height:var(--tap);
+  transition:border-color 200ms ease}
+@media (hover:hover) and (pointer:fine){.grid a:hover{border-color:var(--accent)}}
+.tag{display:block;color:var(--muted);font-size:var(--t-xs);margin-bottom:var(--s1);
+  letter-spacing:.04em;text-transform:uppercase}
+.grid p{margin:var(--s2) 0 0;color:var(--muted);font-size:var(--t-sm)}
+
+.order{margin:0;padding:0;list-style:none;display:grid;gap:var(--s5)}
+@media (min-width:52rem){.order{grid-template-columns:1fr 1fr;gap:var(--s6) var(--s8)}}
+.o-lab{display:block;font-size:var(--t-xs);color:var(--accent);font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:var(--s1)}
+.order p{margin:var(--s2) 0 0;color:var(--muted);font-size:var(--t-sm);max-width:48ch}
+
+.slot{border:1px dashed var(--muted);background:var(--surface);padding:var(--s3);
+  color:var(--muted);font:400 var(--t-xs)/1.55 var(--mono);margin:0}
+.slot--photo{aspect-ratio:3/4;display:flex;align-items:flex-end}
+.proof{display:grid;gap:var(--s4)}
+@media (min-width:52rem){.proof{grid-template-columns:minmax(0,14rem) 1fr;gap:var(--s8)}}
+.matters{margin:0;padding:0;list-style:none;display:grid;gap:var(--s2)}
+
+.field{display:block;margin-bottom:var(--s4)}
+.field > span{display:block;font-size:var(--t-xs);color:var(--muted);
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:var(--s2)}
+textarea,input[type=tel]{width:100%;display:block;background:var(--surface);
+  color:var(--fg);border:1px solid var(--muted);padding:var(--s3);
+  font:400 var(--t-base)/1.55 var(--sans);min-height:var(--tap)}
+textarea{min-height:7rem;resize:vertical}
+textarea::placeholder,input::placeholder{color:var(--muted);opacity:1}
+.send{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);
+  padding:var(--s3) var(--s6);cursor:pointer;min-height:var(--tap);
+  font:600 var(--t-sm)/1 var(--sans)}
+.note{margin:var(--s4) 0 0;font-size:var(--t-xs);color:var(--muted)}
+
+footer{border-top:1px solid var(--rule);padding-block:var(--s5) var(--s8);
+  color:var(--muted);font-size:var(--t-xs)}
+.f-in{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s8);justify-content:space-between}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;
+    animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">Митрагост<small>Юридическая антикризисная служба</small></div>
+    <a href="tel:+79299922884">+7 929 992-28-84</a>
+  </div>
+</header>
+
+<main>
+  <section class="wrap head">
+    <h1>Антикризисная юридическая защита бизнеса</h1>
+    <p class="sub">Работаем с ситуациями, где счёт идёт на дни: блокировки счетов,
+      субсидиарная ответственность, налоговые споры, защита личных активов.</p>
+  </section>
+
+  <section class="figures">
+    <div class="wrap">
+      <ul>
+        <li class="fig"><b>2007</b><span>год начала практики</span></li>
+        <li class="fig"><b>6</b><span>направлений практики</span></li>
+        <li class="fig"><b>2</b><span>региона: Москва и МО</span></li>
+        <li class="fig fig--empty"><b>{{ЧИСЛО}}</b><span>завершённых дел</span></li>
+        <li class="fig fig--empty"><b>{{ЧИСЛО}}</b><span>инстанций, где выступали</span></li>
+      </ul>
+      <p class="figures-note">Две ячейки намеренно пусты. Правило проекта запрещает
+        публиковать неподтверждаемые цифры: год практики, статус адвоката и география
+        проверяемы, «N+ дел» — нет. Пока показатель нельзя предъявить, он не ставится.</p>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <h2>С чем к нам приходят</h2>
+    <ul class="grid">
+      <li><a href="#lead"><span class="tag">Под ударом — оборотные деньги</span>
+        <h3>Арест и блокировка счёта</h3>
+        <p>Платежи встали, деньги списывают, банк не объясняет причину.</p></a></li>
+      <li><a href="#lead"><span class="tag">Под ударом — личное имущество</span>
+        <h3>Субсидиарная ответственность</h3>
+        <p>Долги компании пытаются взыскать с директора или собственника лично.</p></a></li>
+      <li><a href="#lead"><span class="tag">Под ударом — доначисления и пени</span>
+        <h3>Налоговые споры и проверки</h3>
+        <p>Выездная проверка, требования, доначисления по итогам акта.</p></a></li>
+      <li><a href="#lead"><span class="tag">Под ударом — личная свобода</span>
+        <h3>Экономическая уголовка</h3>
+        <p>Мошенничество, злоупотребление, налоговые и должностные составы.</p></a></li>
+      <li><a href="#lead"><span class="tag">Под ударом — контроль над компанией</span>
+        <h3>Корпоративные споры</h3>
+        <p>Споры участников, защита доли и контроля, оспаривание решений.</p></a></li>
+      <li><a href="#lead"><span class="tag">До кризиса — профилактика</span>
+        <h3>Абонентское обслуживание</h3>
+        <p>Постоянный юрист на бизнесе: договоры, риски, проверки до проблем.</p></a></li>
+    </ul>
+  </section>
+
+  <section class="wrap sec">
+    <h2>Как устроена наша работа</h2>
+    <ul class="order">
+      <li><span class="o-lab">Сроки</span><h3>Смотрим документы в день обращения</h3>
+        <p>В кризисе решение нужно сегодня, а не после согласования регламентов.
+          Говорим, что делать в ближайшие часы, ещё до заключения договора.</p></li>
+      <li><span class="o-lab">Профиль</span><h3>Работаем там, где уже горит</h3>
+        <p>Не спокойное сопровождение, а дела, где наложен арест, подан иск,
+          назначена проверка или предъявлены требования лично к вам.</p></li>
+      <li><span class="o-lab">Активы</span><h3>Отделяем бизнес от личного имущества</h3>
+        <p>Выстраиваем защиту так, чтобы обязательства компании не дошли
+          до вашей квартиры, счетов и автомобиля.</p></li>
+      <li><span class="o-lab">Условия</span><h3>Стоимость и объём фиксируем до старта</h3>
+        <p>Вы понимаете, за что платите и какой исход реален. Без «оценим по ходу»
+          и открытых счётчиков.</p></li>
+    </ul>
+  </section>
+
+  <section class="wrap sec">
+    <h2>Как это работает на практике</h2>
+    <div class="proof">
+      <div><!-- TODO: портрет адвоката, 1200x1600 -->
+        <p class="slot slot--photo">{{ФОТО: адвокат, портрет 3:4}}</p></div>
+      <div><ul class="matters">
+        <li class="slot">{{КЕЙС: снятие ареста по обеспечительным мерам — основание,
+          что оспорили, срок}}</li>
+        <li class="slot">{{КЕЙС: арест счетов приставами — что удалось
+          (снятие/снижение объёма), срок}}</li>
+        <li class="slot">{{ФАКТ: ФИО, статус в реестре, номер и палата, био}}</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="lead">
+    <h2>Опишите ситуацию</h2>
+    <p class="sub">Опишите, что происходит. Если не знаете, к какому направлению
+      это относится, — просто расскажите своими словами.</p>
+    <form action="#" method="post">
+      <label class="field"><span>Ваша ситуация</span>
+        <textarea name="situation" required minlength="10"
+          placeholder="Например: пришло требование из налоговой на 6 млн, счёт заблокирован…"></textarea></label>
+      <label class="field"><span>Телефон</span>
+        <input name="phone" type="tel" placeholder="+7 ___ ___-__-__"></label>
+      <button class="send" type="submit">Отправить</button>
+      <p class="note">Реагируем в течение 30 минут</p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap f-in">
+    <span>Митрагост, юридическая антикризисная служба</span>
+    <span>Москва и МО</span>
+  </div>
+</footer>
+
+</body>
+</html>

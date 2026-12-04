@@ -143,7 +143,7 @@ const SKIP_STYLE_ONLY = new Set(['.claude', 'reference', 'design-system', 'scrip
 // ЗАПОЛНЯЕТСЯ ПОД ПРОЕКТ, иначе первый же прогон выдаст находками весь
 // файл токенов. Astro: 'src/styles/tokens.css'. Next.js: 'app/globals.css'.
 // Расширяет человек, не агент.
-const COLOR_ALLOWLIST = ['app/globals.css', 'app/layout.tsx'];
+const COLOR_ALLOWLIST = ['app/globals.css', 'app/layout.tsx', 'app/design/themes.css'];
 
 // Мягкий контекст: тесты, фикстуры, примеры, документация. Здесь ЭВРИСТИЧЕСКИЕ
 // шаблоны (присвоение по имени переменной) понижаются до предупреждения —

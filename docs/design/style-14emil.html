@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Стиль 14 — Нажатие</title>
+<!--
+  НАПРАВЛЕНИЕ: «Нажатие».
+  ХАРАКТЕР ВЗАИМОДЕЙСТВИЯ: вес в нажатии. Каждая нажимаемая поверхность
+  просаживается под пальцем, и просадка разная по площади: мелкая кнопка
+  scale(.97), крупная плита scale(.985) — большая поверхность на том же
+  коэффициенте выглядит резиновой. Центральный элемент — блок доказательства
+  как физическая стопка: край следующей карты виден, стопка конечна и не
+  зациклена, сама она не листается.
+
+  ЕДИНСТВЕННЫЙ ОРКЕСТРОВАННЫЙ МОМЕНТ: перелистывание стопки (четыре карты
+  двигаются одним событием). Последовательности при загрузке нет.
+
+  БЕЗ JS: стопка разворачивается в обычный вертикальный список из четырёх
+  карточек, стрелки и счётчик не показываются. Контент из JS не рендерится —
+  все карты, все подписи и все состояния счётчика лежат в разметке, скрипт
+  только переставляет числовой индекс.
+-->
+<style>
+:root{
+  /* Палитра. */
+  --bone:#F1EDE6;       /* костяная бумага, фон */
+  --card:#FFFFFF;       /* карта стопки */
+  --umber:#241F1A;      /* тёплый угольный текст */
+  --umber-soft:#5C5347;  /* вторичный текст */
+  --teal:#0B5C63;       /* действие */
+  --edge:#DBD4C8;       /* грани */
+
+  /* Модульная шкала 1.25. Соседние ступени отличаются ровно в 1.25 раза:
+     .8 → 1 → 1.25 → 1.5625 → 1.9531. Промежуточных кеглей нет — размер,
+     отличающийся от соседнего на 2–3%, не ступень, а шум. */
+  --fs-micro:.8rem;
+  --fs-body:1rem;
+  --fs-h3:1.25rem;
+  --fs-display:clamp(1.25rem,3.4vw,1.5625rem);
+  --fs-h2:clamp(1.5625rem,4.4vw,2.4414rem);
+  --fs-h1:clamp(1.9531rem,6.2vw,3.0518rem);
+
+  /* Serif на всём тексте — «документ». Гротеск только внутри контролов. */
+  --serif:Georgia,'Times New Roman',serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+
+  --out:cubic-bezier(0.23,1,0.32,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bone);color:var(--umber);
+  font:var(--fs-body)/1.65 var(--serif);overflow-wrap:break-word}
+.wrap{max-width:68rem;margin-inline:auto;padding-inline:clamp(1.1rem,4vw,3rem)}
+
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:2px}
+
+/* ── Шапка ────────────────────────────────────────────────────────────── */
+.top{border-bottom:1px solid var(--edge)}
+.top-in{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;align-items:baseline;
+  justify-content:space-between;padding-block:1.05rem}
+.brand{font:400 var(--fs-h3)/1.25 var(--serif)}
+.brand small{display:block;font:400 var(--fs-micro)/1.4 var(--serif);color:var(--umber-soft);
+  margin-top:.18rem}
+.tel-top{color:var(--umber);text-decoration:none;font:500 var(--fs-body)/1.2 var(--sans);
+  border-bottom:1px solid var(--edge);padding-bottom:.15rem;
+  transition:color 140ms ease,border-color 140ms ease}
+@media (hover:hover) and (pointer:fine){
+  .tel-top:hover{color:var(--teal);border-color:var(--teal)}
+}
+
+/* ── Герой ────────────────────────────────────────────────────────────── */
+.hero{padding-block:clamp(2.4rem,6.5vw,4rem) clamp(2rem,5vw,3rem)}
+h1{font:400 var(--fs-h1)/1.12 var(--serif);margin:0;max-width:20ch;
+  letter-spacing:-.015em}
+.slogan{font:400 var(--fs-display)/1.35 var(--serif);color:var(--umber-soft);
+  margin:1.2rem 0 0;max-width:24ch}
+.lede{margin:1.1rem 0 0;max-width:56ch;color:var(--umber-soft)}
+.trust{display:flex;flex-wrap:wrap;gap:1.7rem;margin:1.9rem 0 0;padding:1.2rem 0 0;
+  border-top:1px solid var(--edge);list-style:none}
+.trust b{display:block;font:400 var(--fs-h3)/1.3 var(--serif)}
+.trust span{font:400 var(--fs-micro)/1.4 var(--serif);color:var(--umber-soft)}
+
+/* Крупная плита звонка. Просадка мельче, чем у кнопки: та же .97 на
+   большой площади читается как резина, а не как нажатие твёрдого. */
+.plate{display:flex;align-items:baseline;justify-content:space-between;
+  flex-wrap:wrap;gap:.4rem 1.5rem;
+  margin-top:2rem;background:var(--umber);color:var(--bone);
+  border:0;border-radius:.4rem;width:100%;text-align:start;text-decoration:none;
+  padding:clamp(1.1rem,3.5vw,1.5rem) clamp(1.1rem,3.5vw,1.6rem);cursor:pointer;
+  /* 160ms — верх диапазона обратной связи: тяжёлому объекту нужно чуть
+     больше времени, иначе просадка не успевает прочитаться. */
+  transition:transform 160ms var(--out)}
+.plate:active{transform:scale(.985)}
+.plate b{font:400 var(--fs-display)/1.2 var(--serif)}
+.plate span{font:400 var(--fs-body)/1.4 var(--sans)}
+
+/* ── Секции ───────────────────────────────────────────────────────────── */
+.sec{padding-block:clamp(2.6rem,6.5vw,4rem);border-top:1px solid var(--edge)}
+.kicker{font:400 var(--fs-micro)/1.4 var(--sans);color:var(--umber-soft);letter-spacing:.1em;
+  text-transform:uppercase;display:block;margin-bottom:.6rem}
+h2{font:400 var(--fs-h2)/1.15 var(--serif);margin:0 0 1.8rem;
+  letter-spacing:-.01em}
+h3{font:400 var(--fs-h3)/1.35 var(--serif);margin:0}
+
+/* Направления — плиты, просадка как у крупных поверхностей. */
+.dirs{list-style:none;margin:0;padding:0;display:grid;gap:.7rem}
+@media (min-width:46rem){.dirs{grid-template-columns:1fr 1fr}}
+.dir{display:block;background:var(--card);border:1px solid var(--edge);
+  border-radius:.35rem;padding:1.2rem 1.3rem;color:var(--umber);text-decoration:none;
+  transition:transform 160ms var(--out),border-color 160ms ease}
+.dir:active{transform:scale(.985)}
+@media (hover:hover) and (pointer:fine){.dir:hover{border-color:var(--teal)}}
+.dir-tag{display:block;font:400 var(--fs-micro)/1.4 var(--sans);color:var(--teal);
+  letter-spacing:.04em;text-transform:uppercase;margin-bottom:.5rem}
+.dir p{margin:.35rem 0 0;color:var(--umber-soft);font-size:var(--fs-body)}
+
+.work{list-style:none;margin:0;padding:0;display:grid;gap:1.8rem}
+@media (min-width:48rem){.work{grid-template-columns:1fr 1fr;gap:2.3rem 3rem}}
+.work-tag{font:400 var(--fs-micro)/1.4 var(--sans);color:var(--umber-soft);letter-spacing:.08em;
+  text-transform:uppercase;display:block;margin-bottom:.45rem}
+.work p{margin:.4rem 0 0;color:var(--umber-soft);max-width:52ch;font-size:var(--fs-body)}
+
+/* ── Стопка ───────────────────────────────────────────────────────────── */
+.stack{display:grid;gap:1rem}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:.4rem;
+  padding:clamp(1.1rem,3.5vw,1.6rem)}
+.card h3{margin-bottom:.7rem}
+.ph{border:1px dashed var(--umber-soft);border-radius:.3rem;padding:1rem;
+  color:var(--umber-soft);font:400 var(--fs-body)/1.55 var(--sans);margin:0}
+.ph-photo{aspect-ratio:4/3;display:flex;align-items:flex-end}
+.ph-fact{margin-top:.9rem}
+.stack-nav{display:none}
+
+/* С JS стопка складывается в одну ячейку грида: высота контейнера равна
+   самой высокой карте, фиксированных размеров нет. */
+.js .stack{gap:0}
+.js .card{grid-area:1/1;
+  /* --o — расстояние карты от верха стопки. */
+  transform:translateY(calc(var(--o) * .6rem)) scale(calc(1 - var(--o) * .028));
+  z-index:calc(10 - var(--o));
+  opacity:1;
+  /* ОРКЕСТРОВАННЫЙ МОМЕНТ. 280ms: двигаются четыре объекта сразу, и это
+     редкое, обдуманное действие, а не отклик на клик по кнопке — короче
+     240ms движение стопки читается как рывок. Потолок 300ms соблюдён.
+     ease-out: карта уходит из-под пальца, начальный рывок обязателен.
+     transition, а не keyframes: по стопке щёлкают быстро, и переход должен
+     перенацеливаться с текущей позиции, а не начинаться с нуля. */
+  transition:transform 280ms var(--out),opacity 280ms var(--out),
+    box-shadow 280ms var(--out);
+  box-shadow:0 1px 0 var(--edge)}
+.js .card[data-hidden]{opacity:0;pointer-events:none}
+.js .stack-nav{display:flex;align-items:center;gap:1rem;margin-top:1.2rem}
+.nav-btn{background:var(--card);border:1px solid var(--teal);color:var(--teal);
+  border-radius:.25rem;padding:.7rem 1.1rem;cursor:pointer;
+  font:500 var(--fs-body)/1 var(--sans);
+  /* 120ms — мелкий контрол, отклик должен быть на грани мгновенного. */
+  transition:transform 120ms var(--out),border-color 140ms ease,color 140ms ease}
+.nav-btn:active{transform:scale(.97)}
+.nav-btn:disabled{border-color:var(--edge);color:var(--umber-soft);cursor:default}
+.pos{font:400 var(--fs-body)/1 var(--sans);color:var(--umber-soft)}
+/* Все четыре состояния счётчика лежат в разметке; data-top на обёртке
+   переключает, какое из них видно. JS не пишет текст, только индекс. */
+.pos > span{display:none}
+.stackwrap[data-top="0"] .p1,.stackwrap[data-top="1"] .p2,
+.stackwrap[data-top="2"] .p3,.stackwrap[data-top="3"] .p4{display:inline}
+
+/* ── Форма ────────────────────────────────────────────────────────────── */
+.prompt{margin:0 0 1.3rem;color:var(--umber-soft);max-width:58ch}
+.lb{display:block;font:400 var(--fs-micro)/1.4 var(--sans);color:var(--umber-soft);
+  margin-bottom:.45rem}
+textarea,input[type=tel]{width:100%;display:block;background:var(--card);
+  color:var(--umber);border:1px solid var(--edge);border-radius:.25rem;
+  padding:.85rem .95rem;font:400 var(--fs-body)/1.5 var(--sans);transition:border-color 160ms ease}
+textarea{min-height:8rem;resize:vertical}
+textarea:focus,input[type=tel]:focus{border-color:var(--teal)}
+textarea::placeholder,input::placeholder{color:var(--umber-soft);opacity:1}
+.form-grid{display:grid;gap:1.2rem;margin-top:1.2rem}
+@media (min-width:44rem){.form-grid{grid-template-columns:1fr 1fr;align-items:end}}
+.send{width:100%;border:1px solid var(--teal);background:var(--teal);color:var(--bone);
+  border-radius:.25rem;padding:1rem 1.4rem;cursor:pointer;font:500 var(--fs-body)/1 var(--sans);
+  transition:transform 120ms var(--out)}
+.send:active{transform:scale(.97)}
+.note{margin:.9rem 0 0;font-size:var(--fs-body);color:var(--umber-soft)}
+
+footer{border-top:1px solid var(--edge);padding-block:2.1rem 2.8rem;
+  color:var(--umber-soft);font-size:var(--fs-body)}
+.f-in{display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:space-between}
+footer a{color:var(--umber)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">Митрагост<small>Юридическая антикризисная служба</small></div>
+    <a class="tel-top" href="tel:+79299922884">+7 929 992-28-84</a>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <h1>Антикризисная юридическая защита бизнеса</h1>
+    <p class="slogan">Защита, когда всё против вас</p>
+    <p class="lede">Работаем с ситуациями, где счёт идёт на дни: блокировки счетов,
+      субсидиарная ответственность, налоговые споры, защита личных активов.</p>
+    <ul class="trust">
+      <li><b>С 2007 года</b><span>ведём практику</span></li>
+      <li><b>Адвокат</b><span>в кризисных делах</span></li>
+      <li><b>Москва</b><span>и МО</span></li>
+    </ul>
+    <a class="plate" href="tel:+79299922884">
+      <b>+7 929 992-28-84</b><span>Реагируем в течение 30 минут</span></a>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Направления</span>
+    <h2>С чем к нам приходят</h2>
+    <ul class="dirs">
+      <li><a class="dir" href="#lead"><span class="dir-tag">Под ударом — личное имущество</span>
+        <h3>Субсидиарная ответственность</h3>
+        <p>Долги компании пытаются взыскать с директора или собственника лично.</p></a></li>
+      <li><a class="dir" href="#lead"><span class="dir-tag">Под ударом — оборотные деньги</span>
+        <h3>Арест и блокировка счёта</h3>
+        <p>Платежи встали, деньги списывают, банк не объясняет причину.</p></a></li>
+      <li><a class="dir" href="#lead"><span class="dir-tag">Под ударом — доначисления и пени</span>
+        <h3>Налоговые споры и проверки</h3>
+        <p>Выездная проверка, требования, доначисления по итогам акта.</p></a></li>
+      <li><a class="dir" href="#lead"><span class="dir-tag">Под ударом — личная свобода</span>
+        <h3>Экономическая уголовка</h3>
+        <p>Мошенничество, злоупотребление, налоговые и должностные составы.</p></a></li>
+      <li><a class="dir" href="#lead"><span class="dir-tag">Под ударом — контроль над компанией</span>
+        <h3>Корпоративные споры</h3>
+        <p>Споры участников, защита доли и контроля, оспаривание решений.</p></a></li>
+      <li><a class="dir" href="#lead"><span class="dir-tag">До кризиса — профилактика</span>
+        <h3>Абонентское обслуживание</h3>
+        <p>Постоянный юрист на бизнесе: договоры, риски, проверки до проблем.</p></a></li>
+    </ul>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Почему мы</span>
+    <h2>Как устроена наша работа</h2>
+    <ul class="work">
+      <li><span class="work-tag">Сроки</span><h3>Смотрим документы в день обращения</h3>
+        <p>В кризисе решение нужно сегодня, а не после согласования регламентов. Говорим,
+          что делать в ближайшие часы, ещё до заключения договора.</p></li>
+      <li><span class="work-tag">Профиль</span><h3>Работаем там, где уже горит</h3>
+        <p>Не спокойное сопровождение, а дела, где наложен арест, подан иск, назначена
+          проверка или предъявлены требования лично к вам.</p></li>
+      <li><span class="work-tag">Активы</span><h3>Отделяем бизнес от личного имущества</h3>
+        <p>Выстраиваем защиту так, чтобы обязательства компании не дошли до вашей квартиры,
+          счетов и автомобиля.</p></li>
+      <li><span class="work-tag">Условия</span><h3>Стоимость и объём фиксируем до старта</h3>
+        <p>Вы понимаете, за что платите и какой исход реален. Без «оценим по ходу»
+          и открытых счётчиков.</p></li>
+    </ul>
+  </section>
+
+  <section class="wrap sec">
+    <span class="kicker">Кейсы</span>
+    <h2>Как это работает на практике</h2>
+    <div class="stackwrap" id="stack" data-top="0">
+    <div class="stack">
+      <article class="card">
+        <h3>Кто ведёт дела</h3>
+        <div class="ph ph-photo">{{ФОТО: адвокат, портрет 4:3}}</div>
+        <p class="ph ph-fact">{{ФАКТ: ФИО полностью, статус в реестре, номер и палата, био}}</p>
+      </article>
+      <article class="card">
+        <h3>Результат дела — 1</h3>
+        <p class="ph">{{КЕЙС: снятие ареста по обеспечительным мерам — основание,
+          что оспорили, срок}}</p>
+      </article>
+      <article class="card">
+        <h3>Результат дела — 2</h3>
+        <p class="ph">{{КЕЙС: арест счетов приставами — что удалось
+          (снятие/снижение объёма), срок}}</p>
+      </article>
+      <article class="card">
+        <h3>Результат дела — 3</h3>
+        <p class="ph">{{КЕЙС: направление, проблема, действие, результат, срок}}</p>
+      </article>
+    </div>
+      <div class="stack-nav">
+        <button class="nav-btn" type="button" id="prev">Назад</button>
+        <button class="nav-btn" type="button" id="next">Дальше</button>
+        <span class="pos" aria-live="polite">
+          <span class="p1">1 из 4</span><span class="p2">2 из 4</span>
+          <span class="p3">3 из 4</span><span class="p4">4 из 4</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="lead">
+    <h2>Опишите ситуацию</h2>
+    <p class="prompt">Опишите, что происходит. Если не знаете, к какому направлению это
+      относится, — просто расскажите своими словами.</p>
+    <form action="#" method="post">
+      <div>
+        <label class="lb" for="situation">Ваша ситуация</label>
+        <textarea id="situation" name="situation" required minlength="10"
+          placeholder="Например: пришло требование из налоговой на 6 млн, счёт заблокирован…"></textarea>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label class="lb" for="phone">Телефон</label>
+          <input id="phone" name="phone" type="tel" placeholder="+7 ___ ___-__-__">
+        </div>
+        <div><button class="send" type="submit">Отправить</button></div>
+      </div>
+      <p class="note">Реагируем в течение 30 минут</p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap f-in">
+    <span>Митрагост — юридическая антикризисная служба</span>
+    <span>Москва и МО · <a href="tel:+79299922884">+7 929 992-28-84</a></span>
+  </div>
+</footer>
+
+<script>
+/* JS только на движение стопки. Ни одна строка текста отсюда не приходит:
+   карты и все состояния счётчика лежат в разметке, скрипт переставляет
+   числовой индекс и вычисляет, насколько каждая карта отстоит от верха. */
+(function () {
+  var stack = document.getElementById('stack');
+  if (!stack) { return; }
+  var cards = Array.prototype.slice.call(stack.querySelectorAll('.card'));
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var top = 0;
+
+  function render() {
+    stack.setAttribute('data-top', String(top));
+    cards.forEach(function (c, i) {
+      var o = i - top;
+      if (o < 0) { c.setAttribute('data-hidden', ''); c.style.setProperty('--o', '0'); }
+      else { c.removeAttribute('data-hidden'); c.style.setProperty('--o', String(Math.min(o, 3))); }
+    });
+    prev.disabled = top === 0;
+    next.disabled = top === cards.length - 1;
+  }
+
+  prev.addEventListener('click', function () { if (top > 0) { top--; render(); } });
+  next.addEventListener('click', function () { if (top < cards.length - 1) { top++; render(); } });
+  render();
+})();
+</script>
+</body>
+</html>
